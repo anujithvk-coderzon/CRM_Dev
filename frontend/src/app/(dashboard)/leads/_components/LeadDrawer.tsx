@@ -590,9 +590,17 @@ export default function LeadDrawer({
 
             {otherFields.length > 0 && (
               <>
-                <p className={`${styles.pipelineLabel} ${styles.detailsLabel}`}>
-                  More details
-                </p>
+                <div className={styles.detailsHead}>
+                  <p className={styles.pipelineLabel}>More details</p>
+                  {canEdit && (
+                    <button type="button" className={styles.sectionEdit} onClick={() => onEdit(lead)} aria-label="Edit details">
+                      <svg viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="M10.5 2.5l3 3L6 13H3v-3l7.5-7.5Z" />
+                      </svg>
+                      Edit
+                    </button>
+                  )}
+                </div>
                 <dl className={styles.details}>
                   {otherFields.map((f) => {
                     const value = show(lead.data[f.key]);

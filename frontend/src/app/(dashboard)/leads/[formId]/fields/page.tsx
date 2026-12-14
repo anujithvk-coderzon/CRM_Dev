@@ -160,7 +160,7 @@ function FormFields() {
         return <textarea className={app.textarea} placeholder={ph} tabIndex={-1} readOnly />;
       case "SELECT":
         return (
-          <select className={app.select} tabIndex={-1} defaultValue="">
+          <select className={app.select} defaultValue="" aria-label="Preview of the choices">
             <option value="">{ph ?? "Choose…"}</option>
             {opts.map((o) => (
               <option key={o}>{o}</option>

@@ -208,8 +208,7 @@ function FormLeads() {
 
   // The table shows the first few fields; the side panel shows every one.
   // shortcut: fixed at 3, add a "Show in table" toggle per field when forms get long
-  const columns = form.fields.slice(0, 3);
-  const hidden = form.fields.length - columns.length;
+  const columns = form.fields; // every field is a column; the table scrolls sideways with the name pinned left
 
   const fresh = (iso: string) => Date.now() - new Date(iso).getTime() < DAY;
 
@@ -430,7 +429,7 @@ function FormLeads() {
                   visible.map((lead) => (
                     <tr key={lead.id} className={styles.row} aria-selected={lead.id === openId} onClick={() => setOpenId(lead.id)}>
                       {columns.map((field, i) => (
-                        <td key={field.id}>
+                        <td key={field.id} className={i > 0 ? styles.fieldCell : undefined} title={i > 0 ? (show(lead.data[field.key]) ?? undefined) : undefined}>
                           {i === 0 ? (
                             // The first cell is a real button, so keyboard users can open the lead too.
                             <button
@@ -492,7 +491,7 @@ function FormLeads() {
                         {received(lead.createdAt)}
                       </td>
                       <td className={styles.openCol}>
-                        <span className={styles.openArrow} aria-hidden="true" title={hidden > 0 ? `Open to see all ${form.fields.length} fields` : "Open lead"}>
+                        <span className={styles.openArrow} aria-hidden="true" title="Open lead">
                           <svg viewBox="0 0 16 16">
                             <path d="m6 3.5 4.5 4.5L6 12.5" />
                           </svg>

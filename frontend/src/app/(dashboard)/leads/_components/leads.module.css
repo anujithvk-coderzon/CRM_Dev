@@ -783,8 +783,8 @@
   gap: 0.4rem;
   animation: rowIn 320ms var(--ease-out);
 }
+/* previews can't be typed in; a choice list can still be opened to check its options */
 .sheetField input,
-.sheetField select,
 .sheetField textarea {
   pointer-events: none;
 }
@@ -1350,9 +1350,6 @@
 .ownerDot[data-empty] {
   background: transparent;
   border: 1.5px dashed var(--line);
-}
-.detailsLabel {
-  padding: var(--space-s) var(--space-m) 0.2rem;
 }
 .confirmBar {
   display: flex;
@@ -2249,4 +2246,49 @@
   .importPanel progress::-webkit-progress-value {
     transition: none;
   }
+}
+
+/* Long values (messages, notes) stay one line and end in "…"; hover shows the full text */
+.leadTable .fieldCell {
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* "More details" heading with its own small Edit, next to the values it changes */
+.detailsHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: var(--space-s) var(--space-m) 0.2rem;
+}
+.sectionEdit {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 32px; /* comfortable tap target without looking like a primary button */
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.sectionEdit:hover {
+  color: var(--ink);
+  background: color-mix(in oklch, var(--ink) 6%, transparent);
+}
+.sectionEdit:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.sectionEdit svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
 }
