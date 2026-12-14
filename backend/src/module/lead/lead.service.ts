@@ -7,6 +7,7 @@ import { readFileSync, } from 'node:fs'
 import { parse } from "csv-parse/sync";
 import path from "node:path";
 import { importQueue } from "../../queue/import.queue.js";
+import { uploadFile } from "../../lib/bunny.js";
 
 async function seesAllLeads(userId:string){
   const user=await prisma.user.findUnique({where:{id:userId},select:{role:{select:{permissions:true}}}})
@@ -167,7 +168,7 @@ export async function importCsvService(formId:string,file:Express.Multer.File|un
   if(!file) throw new BadRequestError("Choose a csv file")
   const form=await prisma.form.findUnique({where:{id:formId},select:{id:true,fields:{select:{label:true}}}})
   if(!form) throw new NotFoundError("Form not found")
-  const importedData:string[][]=parse(readFileSync(file.path),{bom:true,trim:true,to:1})
+  const importedData:string[][]=parse(file.buffer,{bom:true,trim:true,to:1})
   if(importedData.length===0) throw new BadRequestError("Imported csv is empty")
   const header=importedData[0]!.map((column)=>column.toLowerCase())
   const labels=form.fields.map((field)=>field.label.toLowerCase())
@@ -178,10 +179,13 @@ export async function importCsvService(formId:string,file:Express.Multer.File|un
     if(!header.includes(label)) throw new BadRequestError (`Missing column: ${label}`)
   }
   if(new Set(header).size<header.length) throw new BadRequestError ("A column appears twice")
-  const created=await prisma.import.create({data:{id:path.basename(file.filename,".csv"),fileName:file.originalname,formId,userId}})
+  const id=crypto.randomUUID()
+   await uploadFile(`imports/${id}.csv`,file.buffer)
+  const created=await prisma.import.create({data:{id,fileName:file.originalname,formId,userId}})
   await importQueue.add("import",{importId:created.id,formId})
   return created
 }
+
 export async function importStatusService(formId:string,importId:string){
   const found=await prisma.import.findFirst({where:{id:importId,formId}})
   if(!found) throw new NotFoundError("Import not found")

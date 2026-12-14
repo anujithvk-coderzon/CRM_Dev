@@ -3,7 +3,7 @@ import { requireAuth } from "../../middleware/jwt.js";
 import { requirePermission } from "../../middleware/requirePermission.js";
 import { addField, createForm, deleteField, form, forms } from "./form.controller.js";
 import { createLead, importCsv, importStatus, leads } from "../lead/lead.controller.js";
-import { uploadCsv } from "../../middleware/upload.js";
+import { upload } from "../../utils/multer.js";
 
 const router=Router()
 
@@ -15,7 +15,7 @@ router.delete('/:id/fields/:fieldId',requireAuth,requirePermission('forms.edit')
 // a form's leads: listing and adding need the form, everything else is under /api/leads/:leadId
 router.get('/:id/leads',requireAuth,requirePermission('leads.view.own','leads.view.all'),leads)
 router.post('/:id/leads',requireAuth,requirePermission('leads.create'),createLead)
-router.post('/:id/imports',requireAuth,requirePermission('leads.import'),uploadCsv,importCsv)
+router.post('/:id/imports',requireAuth,requirePermission('leads.import'),upload,importCsv)
 router.get('/:id/imports/:importId',requireAuth,requirePermission('leads.import'),importStatus)
 
 export default router;
