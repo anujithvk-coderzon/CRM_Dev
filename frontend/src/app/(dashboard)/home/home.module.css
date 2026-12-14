@@ -1,0 +1,148 @@
+/* Home: four numbers that drive the day, then the day's plan beside the forms. */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) + 4px);
+  background: var(--bg-elev);
+  overflow: hidden;
+}
+.tile {
+  padding: var(--space-s) var(--space-m);
+}
+.tile + .tile {
+  border-left: 1px solid var(--line);
+}
+.tile[data-alert] {
+  background: color-mix(in oklch, var(--danger) 5%, var(--bg-elev));
+}
+.tileLabel {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.tile[data-alert] .tileLabel,
+.tile[data-alert] .tileValue {
+  color: var(--danger);
+}
+.tileValue {
+  margin: 0.3rem 0 0;
+  font-family: var(--font-heading);
+  font-size: 2rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.tileHint {
+  margin: 0.2rem 0 0;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr);
+  gap: var(--space-l);
+  align-items: start;
+}
+.main,
+.aside {
+  min-width: 0;
+}
+
+.formList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) + 4px);
+  background: var(--bg-elev);
+  overflow: hidden;
+}
+.formList li + li {
+  border-top: 1px solid var(--line);
+}
+.formRow {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.85rem var(--space-s);
+  color: var(--ink);
+  text-decoration: none;
+  transition: background 140ms ease;
+}
+.formRow:hover {
+  background: color-mix(in oklch, var(--signal) 5%, transparent);
+}
+.formRow:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.formName {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-weight: 600;
+}
+.formName small {
+  overflow: hidden;
+  font-size: 0.8rem;
+  font-weight: 400;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--ink-muted);
+}
+.formCount {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.formCount small {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: var(--ink-muted);
+}
+.formArrow {
+  color: var(--ink-muted);
+  transition: transform 160ms var(--ease-out);
+}
+.formRow:hover .formArrow {
+  transform: translateX(2px);
+}
+
+@media (max-width: 960px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+@media (max-width: 640px) {
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tile:nth-child(3) {
+    border-left: 0;
+  }
+  .tile:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+  .tileValue {
+    font-size: 1.6rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .formArrow {
+    transition: none;
+  }
+}

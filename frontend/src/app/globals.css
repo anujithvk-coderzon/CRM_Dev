@@ -1,0 +1,59 @@
+/* ==========================================================
+   Design tokens — shared by every screen of the CRM.
+   One accent ("signal") = something is connected / live.
+   ========================================================== */
+:root {
+  /* surfaces & ink (tinted neutrals, never pure black/white) */
+  --bg: oklch(97.2% 0.008 85);
+  --bg-elev: oklch(99.2% 0.004 85);
+  --ink: oklch(21% 0.025 250);
+  --ink-muted: oklch(47% 0.02 250);
+  --line: oklch(86% 0.012 85);
+  --field: oklch(23% 0.03 250); /* deep panel */
+  --field-ink: oklch(94% 0.01 85);
+  --field-muted: oklch(68% 0.02 250);
+  --field-line: oklch(34% 0.03 250);
+
+  /* the one accent */
+  --signal: oklch(66% 0.19 42);
+  --signal-ink: oklch(99% 0 0);
+
+  /* states */
+  --focus: oklch(62% 0.17 250);
+  --danger: oklch(52% 0.19 27);
+  --ok: oklch(52% 0.12 155);
+
+  /* type */
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-heading: var(--font-heading-face), var(--font-geist-sans), system-ui, sans-serif;
+  --step--1: clamp(0.8rem, 0.78rem + 0.1vw, 0.86rem);
+  --step-0: clamp(0.94rem, 0.9rem + 0.18vw, 1.03rem);
+  --step-1: clamp(1.13rem, 1.06rem + 0.3vw, 1.3rem);
+  --step-4: clamp(2.4rem, 1.6rem + 3.4vw, 4.6rem);
+
+  /* spacing */
+  --space-2xs: 0.5rem;
+  --space-xs: 0.75rem;
+  --space-s: 1rem;
+  --space-m: 1.5rem;
+  --space-l: 2.5rem;
+  --space-xl: 4rem;
+
+  /* motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur: 420ms;
+  --radius: 10px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}

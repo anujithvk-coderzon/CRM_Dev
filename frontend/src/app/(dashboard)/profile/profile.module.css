@@ -1,0 +1,347 @@
+/* Profile: identity card, your role (dark, like the role editor's preview), and what you can do. */
+
+.identity {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "avatar text"
+    "facts facts";
+  align-items: center;
+  gap: var(--space-m) var(--space-m);
+  padding: var(--space-m);
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) + 6px);
+  background: var(--bg-elev);
+}
+.avatar {
+  grid-area: avatar;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--signal);
+  color: var(--signal-ink);
+  font-family: var(--font-heading);
+  font-size: 1.6rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.identityText {
+  grid-area: text;
+  min-width: 0;
+}
+.name {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--step-1);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.email {
+  margin: 0.15rem 0 0;
+  color: var(--ink-muted);
+  overflow-wrap: anywhere;
+}
+.facts {
+  grid-area: facts;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-s);
+  margin: 0;
+  padding-top: var(--space-s);
+  border-top: 1px solid var(--line);
+}
+.facts dt {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.facts dd {
+  margin: 0.3rem 0 0;
+  font-weight: 500;
+}
+.active {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+}
+.active::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ok);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-m);
+  margin-top: var(--space-m);
+}
+
+/* your role: dark card, same field colour as the role editor's live preview */
+.roleCard {
+  position: sticky;
+  top: var(--space-m);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: var(--space-m);
+  border-radius: calc(var(--radius) + 6px);
+  background: var(--field);
+  color: var(--field-ink);
+}
+.roleEyebrow {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--field-muted);
+}
+.roleName {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.6rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+.roleDesc {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: color-mix(in oklch, var(--field-ink) 82%, var(--field-muted));
+}
+.roleCount {
+  margin: 0.4rem 0 0;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--field-line);
+  font-size: 0.85rem;
+  color: var(--field-muted);
+}
+.roleCount strong {
+  color: var(--field-ink);
+}
+.roleNote {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--field-muted);
+}
+
+/* what you can do */
+.can {
+  padding: var(--space-m);
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) + 6px);
+  background: var(--bg-elev);
+}
+.canTitle {
+  margin: 0 0 var(--space-xs);
+  font-family: var(--font-heading);
+  font-size: var(--step-1);
+  font-weight: 600;
+}
+.category + .category {
+  margin-top: var(--space-s);
+}
+.categoryName {
+  margin: 0 0 0.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.area {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-s);
+  padding: 0.8rem 0;
+  border-top: 1px solid var(--line);
+}
+.areaName {
+  margin: 0;
+  padding-top: 0.25rem;
+  font-weight: 600;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chips li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.65rem;
+  border: 1px solid color-mix(in oklch, var(--signal) 35%, var(--line));
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--signal) 7%, var(--bg-elev));
+  font-size: 0.82rem;
+}
+.chips li::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--signal);
+}
+
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .roleCard {
+    position: static;
+  }
+  .facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 520px) {
+  .avatar {
+    width: 56px;
+    height: 56px;
+    font-size: 1.25rem;
+  }
+  .area {
+    grid-template-columns: 1fr;
+    gap: 0.4rem;
+  }
+}
+
+/* ---------- password ---------- */
+.password {
+  margin-top: var(--space-m);
+  padding: var(--space-m);
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) + 6px);
+  background: var(--bg-elev);
+}
+.pwHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-s);
+  margin-bottom: var(--space-s);
+}
+.pwHead .canTitle {
+  margin-bottom: 0.2rem;
+}
+.pwHead p {
+  margin: 0;
+  font-size: 0.88rem;
+}
+.reveal {
+  padding: 0.25rem 0.4rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.reveal:hover {
+  color: var(--ink);
+}
+.reveal:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.pwForm {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-s);
+  align-items: start;
+}
+.pwGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.invalid {
+  border-color: var(--danger) !important;
+}
+.error {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--danger);
+}
+.rules {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rules li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+  transition: border-color 160ms ease, color 160ms ease, background 160ms ease;
+}
+.rules li::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+.rules li[data-ok="true"] {
+  border-color: color-mix(in oklch, var(--ok) 40%, transparent);
+  background: color-mix(in oklch, var(--ok) 8%, transparent);
+  color: color-mix(in oklch, var(--ok) 80%, var(--ink));
+}
+.rules li[data-ok="true"]::before {
+  border-color: var(--ok);
+  background: var(--ok);
+}
+.pwActions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  .pwForm {
+    grid-template-columns: 1fr;
+  }
+  .pwActions > * {
+    flex: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rules li {
+    transition: none;
+  }
+}

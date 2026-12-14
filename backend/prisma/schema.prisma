@@ -1,0 +1,199 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserStatus{
+  ACTIVE
+  INVITED
+  BLOCKED
+}
+
+enum LeadStatus {
+   NEW
+   CONTACTED
+   QUALIFIED
+   WON
+   LOST
+}
+
+enum ImportStatus {
+  QUEUED
+  RUNNING
+  DONE
+  FAILED
+}
+
+
+enum FieldType {
+  TEXT
+  EMAIL
+  PHONE
+  NUMBER
+  TEXTAREA
+  SELECT
+  DATE
+  CHECKBOX
+}
+
+enum ActivityType {
+  CALL
+  MEETING
+  TASK
+}
+
+enum LeadEventType {
+  CREATED
+  EDITED
+  STATUS_CHANGED
+  ASSIGNED
+  TAGS_CHANGED
+  FOLLOWUP_ADDED
+  FOLLOWUP_DONE
+  NOTE
+}
+
+model User {
+  id                String     @id @default(uuid())
+  name              String
+  email             String     @unique
+  password          String?
+  lastLoginAt       DateTime?
+  accessExpiresAt   DateTime?
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+  status            UserStatus @default(INVITED)
+  isOwner           Boolean    @default(false)
+  roleId            String
+  role              Role       @relation(fields: [roleId],references: [id])
+  leads             Lead[]
+  activities        Activity[] @relation("ActivityAssignee")
+  createdActivities Activity[] @relation("ActivityCreator")
+  leadEvents        LeadEvent[]
+  imports           Import[]
+  @@index([isOwner])
+  @@map("users")
+}
+
+model Role{
+  id String @id @default(uuid())
+  name String @unique
+  description String?
+  permissions String[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  users User[]
+  @@map("roles")
+}
+
+
+
+
+model Form {
+  id          String      @id @default(uuid())
+  name        String
+  description String?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  fields      FormField[]
+  leads       Lead[]
+  imports     Import[]
+  @@map("forms")
+}
+
+model FormField {
+  id          String    @id @default(uuid())
+  formId      String
+  label       String 
+  key         String 
+  type        FieldType
+  required    Boolean   @default(false)
+  options     String[] 
+  placeholder String?
+  order       Int       @default(0)
+  form Form @relation(fields: [formId], references: [id], onDelete: Cascade)
+  @@unique([formId, key])
+  @@map("form_fields")
+}
+
+model Tag {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  color     String   @default("gray")
+  createdAt DateTime @default(now())
+  leads     Lead[]
+  @@map("tags")
+}
+
+model Lead {
+  id        String   @id @default(uuid())
+  formId    String
+  data      Json
+  status    LeadStatus @default(NEW)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  assignedToId String?
+  assignedTo   User?   @relation(fields: [assignedToId], references: [id])
+  form Form @relation(fields: [formId], references: [id])
+  activities   Activity[]
+  tags         Tag[]
+  leadEvents   LeadEvent[]
+  @@index([formId])
+  @@index([assignedToId])
+  @@map("leads")
+}
+
+model Activity {
+  id           String       @id @default(uuid())
+  type         ActivityType @default(CALL)
+  note         String?
+  dueAt        DateTime                       
+  doneAt       DateTime?                      
+  leadId       String
+  lead         Lead         @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  assignedToId String
+  assignedTo   User         @relation("ActivityAssignee", fields: [assignedToId], references: [id])
+  createdById  String
+  createdBy    User         @relation("ActivityCreator", fields: [createdById], references: [id])
+  createdAt    DateTime     @default(now())
+  @@index([assignedToId, doneAt, dueAt])
+  @@index([leadId, doneAt])
+  @@map("activities")
+}
+
+model LeadEvent {
+  id        String        @id @default(uuid())
+  type      LeadEventType
+  meta      Json?
+  leadId    String
+  lead      Lead          @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  userId    String?
+  user      User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt DateTime      @default(now())
+
+  @@index([leadId, createdAt])
+  @@map("lead_events")
+}
+
+model Import {
+  id        String       @id
+  fileName  String
+  status    ImportStatus @default(QUEUED)
+  total     Int          @default(0)
+  imported  Int          @default(0)
+  failed    Int          @default(0)
+  errors    Json?
+  formId    String
+  form      Form         @relation(fields: [formId], references: [id], onDelete: Cascade)
+  userId    String?
+  user      User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt DateTime     @default(now())
+
+  @@index([formId, createdAt])
+  @@map("imports")
+}

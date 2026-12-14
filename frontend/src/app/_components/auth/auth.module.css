@@ -1,0 +1,492 @@
+/* ==========================================================
+   Register — "Every lead, one place."
+   Left: deep field where lead sources converge (signature).
+   Right: calm paper panel with the form.
+   ========================================================== */
+
+.page {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+/* ---------- Story (left) ---------- */
+.story {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+  padding: var(--space-xl) clamp(2rem, 5vw, 5rem);
+  background: var(--field);
+  color: var(--field-ink);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* fine grain so the dark field doesn't look like a flat CSS fill */
+.story::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+
+.eyebrow,
+.eyebrowDark {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.eyebrow {
+  color: var(--signal);
+}
+.eyebrowDark {
+  color: var(--ink-muted);
+}
+
+.headline {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: var(--step-4);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.headline em {
+  font-style: normal;
+  color: var(--signal);
+}
+
+.lede {
+  margin: 0;
+  max-width: 46ch;
+  color: var(--field-muted);
+  font-size: var(--step-0);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+/* ---------- Signature: converging sources ---------- */
+.field {
+  width: 100%;
+  max-width: 640px;
+  height: auto;
+  overflow: visible;
+}
+
+.track {
+  fill: none;
+  stroke: var(--field-line);
+  stroke-width: 1.25;
+}
+
+.wire {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 900ms var(--ease-out);
+}
+.lit .wire {
+  stroke-dashoffset: 0;
+}
+
+/* small packet of light that travels along a connected line */
+/* Dim flow on every line from the start; bright once that source is connected. */
+.packet {
+  fill: none;
+  stroke: var(--field-muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 0.035 0.965;
+  stroke-dashoffset: 1;
+  opacity: 0.45;
+  animation: travel 3.2s linear infinite;
+  transition: stroke var(--dur) var(--ease-out), opacity var(--dur) var(--ease-out);
+}
+.lit .packet {
+  stroke: var(--signal-ink);
+  stroke-width: 2.5;
+  opacity: 0.9;
+  animation-duration: 2.6s;
+}
+@keyframes travel {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.port {
+  fill: var(--field);
+  stroke: var(--field-muted);
+  stroke-width: 1.25;
+  transition: fill var(--dur) var(--ease-out), stroke var(--dur) var(--ease-out);
+}
+.lit .port {
+  fill: var(--signal);
+  stroke: var(--signal);
+}
+
+.sourceLabel {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  fill: var(--field-muted);
+  transition: fill var(--dur) var(--ease-out);
+}
+.lit .sourceLabel {
+  fill: var(--field-ink);
+}
+
+.hub {
+  fill: var(--field-line);
+  transition: fill var(--dur) var(--ease-out);
+}
+.hubRing {
+  fill: none;
+  stroke: var(--field-line);
+  stroke-width: 1.25;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: stroke var(--dur) var(--ease-out);
+}
+.hubOn .hub {
+  fill: var(--signal);
+}
+.hubOn .hubRing {
+  stroke: var(--signal);
+  animation: pulse 1.6s var(--ease-out) infinite;
+}
+@keyframes pulse {
+  from {
+    transform: scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+/* mobile replacement for the diagram */
+.chips {
+  display: none;
+}
+
+/* ---------- Panel (right) ---------- */
+.panel {
+  display: grid;
+  place-items: center;
+  padding: var(--space-xl) clamp(1.5rem, 4vw, 4rem);
+}
+
+.form {
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+}
+
+.formHead {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 0.25rem;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: clamp(1.8rem, 1.5rem + 0.9vw, 2.2rem);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+
+.sub {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.labelRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.label {
+  font-size: var(--step--1);
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-elev);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--step-0); /* ≥16px on mobile: no iOS zoom */
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.input:hover {
+  border-color: color-mix(in oklch, var(--line) 60%, var(--ink));
+}
+.input:focus-visible {
+  outline: none;
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--focus) 25%, transparent);
+}
+.input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+.input[aria-invalid="true"]:focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--danger) 22%, transparent);
+}
+.input:disabled {
+  opacity: 0.6;
+}
+
+.fieldError {
+  margin: 0;
+  color: var(--danger);
+  font-size: var(--step--1);
+}
+
+.reveal {
+  padding: 0.25rem 0.4rem;
+  margin: -0.25rem -0.4rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.reveal:hover {
+  color: var(--ink);
+}
+.reveal:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.rules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0.1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.rules li {
+  padding: 0.12rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink-muted);
+  font-size: 0.72rem;
+  transition: color 200ms ease, border-color 200ms ease, background 200ms ease;
+}
+.rules li::before {
+  content: "○ ";
+}
+.rules .ruleOk {
+  color: var(--ok);
+  border-color: color-mix(in oklch, var(--ok) 40%, transparent);
+  background: color-mix(in oklch, var(--ok) 8%, transparent);
+}
+.rules .ruleOk::before {
+  content: "● ";
+}
+
+
+.submit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  margin-top: 0.25rem;
+  padding: 0 1.1rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--bg-elev);
+  font: inherit;
+  font-size: var(--step-0);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 200ms ease;
+  text-decoration: none; /* also used on links ("Go to sign in") */
+}
+.submit:hover:not(:disabled) {
+  background: color-mix(in oklch, var(--ink) 86%, var(--signal));
+}
+.submit:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+.submit:disabled {
+  cursor: progress;
+}
+.submit[aria-busy="true"] {
+  opacity: 0.8;
+}
+.submitArrow {
+  transition: transform 300ms var(--ease-out);
+}
+.submit:hover:not(:disabled) .submitArrow {
+  transform: translateX(4px);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Desktop: exactly one screen, no page scroll ---------- */
+@media (min-width: 961px) {
+  .page {
+    height: 100dvh;
+    overflow: hidden;
+  }
+  .story {
+    min-height: 0;
+    padding-block: var(--space-l);
+  }
+  /* diagram takes whatever height is left and scales down to fit */
+  .field {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+  .panel {
+    overflow: hidden;
+    padding-block: var(--space-m);
+  }
+}
+
+/* ---------- Tablet / mobile: designed, not shrunk ---------- */
+@media (max-width: 960px) {
+  .page {
+    grid-template-columns: 1fr;
+  }
+  .story {
+    gap: var(--space-xs);
+    padding: var(--space-m) var(--space-m);
+  }
+  .field,
+  .lede {
+    display: none;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: var(--space-2xs) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .chips li {
+    padding: 0.3rem 0.65rem;
+    border: 1px solid var(--field-line);
+    border-radius: 999px;
+    color: var(--field-muted);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    transition: color var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out), background var(--dur) var(--ease-out);
+  }
+  .chips .chipOn {
+    color: var(--signal-ink);
+    border-color: var(--signal);
+    background: color-mix(in oklch, var(--signal) 85%, transparent);
+  }
+  .panel {
+    padding: var(--space-m);
+    place-items: start center;
+  }
+}
+
+/* ---------- Reduced motion: same states, no movement ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .wire,
+  .port,
+  .sourceLabel,
+  .hub,
+  .hubRing,
+  .chips li,
+  .submitArrow {
+    transition: none;
+  }
+  .packet,
+  .hubOn .hubRing {
+    animation: none;
+  }
+  .packet {
+    opacity: 0;
+  }
+}
+
+/* "Forgot password?" next to Show, and other small links in forms */
+.labelActions {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.9rem;
+}
+.textLink {
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklch, var(--ink) 25%, transparent);
+  text-underline-offset: 3px;
+}
+.textLink:hover {
+  color: var(--ink);
+  text-decoration-color: currentColor;
+}
+.textLink:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+.formFoot {
+  margin: 0;
+  text-align: center;
+  font-size: var(--step--1);
+  color: var(--ink-muted);
+}
+.textButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
