@@ -6,7 +6,8 @@
     "dev": "tsx watch src/server.ts -p 5000",
     "dev:worker": "tsx watch src/worker.ts",
     "build": "tsc",
-    "start": "node dist/server.js"
+    "start": "node dist/server.js",
+    "start:worker":"node dist/worker.js"
   },
   "keywords": [],
   "author": "",
