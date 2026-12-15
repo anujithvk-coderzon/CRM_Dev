@@ -18,3 +18,8 @@ export type LeadsQuery=z.infer<typeof leadsQuerySchema>
 export const leadTagsSchema=z.object({
   tagIds:z.array(z.string(),{error:"Pick tags"}).max(20,"A lead can have at most 20 tags").transform((ids)=>[...new Set(ids)])
 })
+
+export const bulkAssignSchema=z.object({
+  leadIds:z.array(z.uuid()).min(1,"Select at least one lead").max(100,"Up to 100 leads at a time"),
+  assigneeId:z.uuid({error:"Choose a person"}),
+})

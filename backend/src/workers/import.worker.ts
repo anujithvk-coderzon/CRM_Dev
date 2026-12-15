@@ -6,6 +6,8 @@ import { parse } from "csv-parse/sync";
 import { deleteFile, getFile } from '../lib/bunny';
 
 const BATCH=100
+
+
 export const importWorker=new Worker<ImportJob>("import",async(job)=>{
   const {importId,formId}=job.data
   const filePath=`imports/${importId}.csv`
@@ -13,7 +15,6 @@ export const importWorker=new Worker<ImportJob>("import",async(job)=>{
   const form=await prisma.form.findUniqueOrThrow({where:{id:formId},select:{fields:true}})
   const records:Record<string,string>[]=parse(await getFile(filePath),{columns:(header:string[])=>header.map((column)=>column.toLowerCase()),bom:true,skip_empty_lines:true,trim:true})
   const current=await prisma.import.update({where:{id:importId},data:{status:"RUNNING",total:records.length}})
-
 
   const leads:Record<string,string>[]=[]
   const errors:{row:number,reason:string}[]=[]

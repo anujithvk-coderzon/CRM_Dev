@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { requireAuth } from "../../middleware/jwt.js";
 import { requirePermission } from "../../middleware/requirePermission.js";
-import { assignLead, deleteLead, leadTimeline, updateLead, updateLeadStatus, updateLeadTags } from "./lead.controller.js";
+import { assignLead, bulkAssign, deleteLead, leadTimeline, updateLead, updateLeadStatus, updateLeadTags } from "./lead.controller.js";
 import { createActivity } from "../activity/activity.controller.js";
 
 const router=Router()
@@ -13,5 +13,5 @@ router.put('/:leadId/assign',requireAuth,requirePermission('leads.assign'),assig
 router.put('/:leadId/tags',requireAuth,requirePermission('leads.edit.all','leads.edit.own'),updateLeadTags)
 router.get('/:leadId/timeline',requireAuth,requirePermission('leads.view.own','leads.view.all'),leadTimeline)
 router.post('/:leadId/activities',requireAuth,requirePermission('leads.edit.all','leads.edit.own'),createActivity)
-
+router.put('/leads/assign/bulk',requireAuth,requirePermission('leads.assign'),bulkAssign)
 export default router;

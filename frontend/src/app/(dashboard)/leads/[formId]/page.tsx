@@ -74,6 +74,50 @@ function FormLeads() {
   const me = useUser();
   // Only people who see everyone's leads need "Mine" / "Unassigned"; the rest only see their own.
   const seesAll = can(me, "leads.view.all");
+  // Bulk assign: tick rows, pick a person, one request for all of them.
+  const canAssign = can(me, "leads.assign");
+  const [selected, setSelected] = useState<string[]>([]);
+  const [people, setPeople] = useState<{ id: string; name: string; users: { id: string; name: string }[] }[]>([]);
+  const [assignee, setAssignee] = useState("");
+  const [assigning, setAssigning] = useState(false);
+
+  useEffect(() => {
+    if (canAssign) api.get("/users/assignable").then((res) => setPeople(res.data.roles), () => {});
+  }, [canAssign]);
+
+  // A new filter or page starts a fresh selection, so nothing hidden stays ticked.
+  useEffect(() => {
+    setSelected([]);
+    setAssignee("");
+  }, [filters]);
+
+  // Esc clears the selection (unless a panel is open; Esc closes that first).
+  useEffect(() => {
+    if (selected.length === 0) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !document.querySelector("dialog[open]")) setSelected([]);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selected.length]);
+
+  const toggle = (id: string) => setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+
+  async function bulkAssign() {
+    if (!assignee || selected.length === 0) return;
+    setAssigning(true);
+    try {
+      const res = await api.put("/leads/leads/assign/bulk", { leadIds: selected, assigneeId: assignee });
+      toast.success(res.data.message);
+      setSelected([]);
+      setAssignee("");
+      setReload((n) => n + 1);
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setAssigning(false);
+    }
+  }
 
   useEffect(() => {
     api
@@ -374,15 +418,45 @@ function FormLeads() {
                   </label>
                 )}
               </div>
-              <div className={styles.chips} role="group" aria-label="Filter by status">
-                {[["", allCount] as const, ...statuses].map(([s, n]) => (
-                  <button key={s} type="button" className={styles.chip} data-status={s || "ALL"} aria-pressed={(filters?.status ?? "") === s} onClick={() => change({ status: s })}>
-                    {s !== "" && <span className={styles.chipDot} aria-hidden="true" />}
-                    {s === "" ? "All" : titleCase(s)}
-                    <span className={styles.chipCount}>{n}</span>
+              {selected.length > 0 ? (
+                // While rows are ticked, the status chips give way to what you can do with them.
+                <div className={styles.bulkBar} role="region" aria-label="Selected leads">
+                  <span className={styles.bulkCount} aria-live="polite">
+                    <b>{selected.length}</b> selected
+                  </span>
+                  <label className={styles.bulkPick}>
+                    <span className={styles.srOnly}>Assign selected leads to</span>
+                    <select className={app.select} value={assignee} onChange={(e) => setAssignee(e.target.value)}>
+                      <option value="">Assign to…</option>
+                      {people.map((r) => (
+                        <optgroup key={r.id} label={r.name}>
+                          {r.users.map((u) => (
+                            <option key={u.id} value={u.id}>
+                              {u.name}
+                            </option>
+                          ))}
+                        </optgroup>
+                      ))}
+                    </select>
+                  </label>
+                  <button type="button" className={app.btn} onClick={bulkAssign} disabled={!assignee || assigning}>
+                    {assigning ? "Assigning…" : `Assign ${selected.length}`}
                   </button>
-                ))}
-              </div>
+                  <button type="button" className={styles.textBtn} onClick={() => setSelected([])}>
+                    Clear
+                  </button>
+                </div>
+              ) : (
+                <div className={styles.chips} role="group" aria-label="Filter by status">
+                  {[["", allCount] as const, ...statuses].map(([s, n]) => (
+                    <button key={s} type="button" className={styles.chip} data-status={s || "ALL"} aria-pressed={(filters?.status ?? "") === s} onClick={() => change({ status: s })}>
+                      {s !== "" && <span className={styles.chipDot} aria-hidden="true" />}
+                      {s === "" ? "All" : titleCase(s)}
+                      <span className={styles.chipCount}>{n}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 
@@ -390,9 +464,26 @@ function FormLeads() {
             <table className={`${app.table} ${styles.leadTable}`}>
               <thead>
                 <tr>
-                  {columns.map((field) => (
+                  {columns.map((field, i) => (
                     <th key={field.id} scope="col">
-                      {field.label}
+                      {i === 0 && canAssign && visible.length > 0 ? (
+                        <span className={styles.checkHead}>
+                          <label className={styles.rowCheck}>
+                            <input
+                              type="checkbox"
+                              aria-label="Select all leads on this page"
+                              checked={selected.length === visible.length}
+                              ref={(el) => {
+                                if (el) el.indeterminate = selected.length > 0 && selected.length < visible.length;
+                              }}
+                              onChange={(e) => setSelected(e.target.checked ? visible.map((l) => l.id) : [])}
+                            />
+                          </label>
+                          {field.label}
+                        </span>
+                      ) : (
+                        field.label
+                      )}
                     </th>
                   ))}
                   <th scope="col">Status</th>
@@ -427,11 +518,17 @@ function FormLeads() {
                   </tr>
                 ) : (
                   visible.map((lead) => (
-                    <tr key={lead.id} className={styles.row} aria-selected={lead.id === openId} onClick={() => setOpenId(lead.id)}>
+                    <tr key={lead.id} className={styles.row} aria-selected={lead.id === openId} data-checked={selected.includes(lead.id) || undefined} onClick={() => setOpenId(lead.id)}>
                       {columns.map((field, i) => (
                         <td key={field.id} className={i > 0 ? styles.fieldCell : undefined} title={i > 0 ? (show(lead.data[field.key]) ?? undefined) : undefined}>
                           {i === 0 ? (
                             // The first cell is a real button, so keyboard users can open the lead too.
+                            <span className={styles.firstCell}>
+                            {canAssign && (
+                              <label className={styles.rowCheck} onClick={(e) => e.stopPropagation()}>
+                                <input type="checkbox" aria-label={`Select ${show(lead.data[field.key]) ?? "lead"}`} checked={selected.includes(lead.id)} onChange={() => toggle(lead.id)} />
+                              </label>
+                            )}
                             <button
                               type="button"
                               className={styles.openBtn}
@@ -447,6 +544,7 @@ function FormLeads() {
                               )}
                               {show(lead.data[field.key]) ?? "—"}
                             </button>
+                            </span>
                           ) : (
                             (show(lead.data[field.key]) ?? "—")
                           )}

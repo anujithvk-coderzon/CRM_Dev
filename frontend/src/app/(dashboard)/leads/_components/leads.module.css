@@ -2292,3 +2292,99 @@
   stroke: currentColor;
   stroke-width: 1.5;
 }
+
+/* ── Bulk select & assign ── */
+.firstCell {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.checkHead {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(0.35rem + 8px + 0.55rem); /* label lines up with the names, which sit after the dot */
+  margin-left: calc(-8px - 0.55rem); /* the header is indented for the "new" dot; the checkbox takes that space */
+}
+/* a 32px hit area around a 16px box, so it's easy to tap */
+.rowCheck {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 32px;
+  margin-left: -6px;
+  cursor: pointer;
+}
+.rowCheck input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--signal);
+  cursor: pointer;
+}
+.row[data-checked],
+.row[data-checked] td:first-child,
+.row[data-checked] .openCol {
+  background: color-mix(in oklch, var(--signal) 9%, var(--bg-elev));
+}
+.bulkBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 34px;
+  padding: 0.35rem 0.4rem 0.35rem 0.9rem;
+  border: 1px solid color-mix(in oklch, var(--signal) 35%, var(--line));
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--signal) 7%, var(--bg-elev));
+  animation: bulkIn 180ms var(--ease-out);
+}
+.bulkCount {
+  font-size: 0.88rem;
+  color: var(--ink-muted);
+}
+.bulkCount b {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.bulkPick {
+  margin-left: auto;
+}
+.bulkPick select {
+  min-height: 34px;
+  min-width: 11rem;
+}
+.bulkBar > .textBtn {
+  padding: 0 0.6rem;
+  color: var(--ink-muted);
+}
+@keyframes bulkIn {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bulkBar {
+    animation: none;
+  }
+}
+/* phones: count on its own line, picker and button share the next */
+@media (max-width: 560px) {
+  .bulkBar {
+    border-radius: 14px;
+    padding: 0.6rem;
+  }
+  .bulkCount {
+    width: 100%;
+  }
+  .bulkPick {
+    flex: 1;
+    margin-left: 0;
+  }
+  .bulkPick select {
+    width: 100%;
+    min-width: 0;
+  }
+}

@@ -11,12 +11,10 @@ export const PERMISSION_MODULES = [
       { key: "leads.create",     label: "Create leads" },
       { key: "leads.edit.own",   label: "Edit own leads" },
       { key: "leads.edit.all",   label: "Edit all leads" },
-      // { key: "leads.convert",    label: "Convert leads to contacts / deals" },
       { key: "leads.delete.own", label: "Delete own leads" },
       { key: "leads.delete.all", label: "Delete all leads" },
       { key: "leads.assign",     label: "Assign leads" },
-      { key: "leads.import",     label: "Import leads" },
-      { key: "leads.export",     label: "Export leads" },
+      { key: "leads.import",     label: "Import leads" }
     ],
   },
   {
@@ -133,7 +131,6 @@ export function can(rolePermissions: string[], key: string) {
   return rolePermissions.includes("*") || rolePermissions.includes(key);
 }
 
-// The permission list, limited to what a role has ("*" = everything). Used for the profile page.
 export function modulesFor(rolePermissions: string[]) {
   if (rolePermissions.includes("*")) return PERMISSION_MODULES;
   return PERMISSION_MODULES

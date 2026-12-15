@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
-import { leadsQuerySchema, leadStatusSchema, leadTagsSchema } from "./lead.validation.js";
-import { assignLeadService, createLeadService, deleteLeadService, importCsvService, importStatusService, leadsService, leadTimelineService, updateLeadService, updateLeadStatusService, updateLeadTagsService } from "./lead.service.js";
+import { bulkAssignSchema, leadsQuerySchema, leadStatusSchema, leadTagsSchema } from "./lead.validation.js";
+import { assignLeadService, bulkAssignService, createLeadService, deleteLeadService, importCsvService, importStatusService, leadsService, leadTimelineService, updateLeadService, updateLeadStatusService, updateLeadTagsService } from "./lead.service.js";
 
 export async function leads(req:Request,res:Response){
   const validated=leadsQuerySchema.safeParse(req.query)
@@ -57,4 +57,12 @@ export async function importCsv(req:Request,res:Response){
 export async function importStatus(req:Request,res:Response){
   const found=await importStatusService(req.params.id as string,req.params.importId as string)
   return res.status(200).json({message:"Success",import:found})
+}
+
+export async function bulkAssign(req:Request,res:Response){
+  const validated=bulkAssignSchema.safeParse(req.body);
+  const userId=req.id as string
+  if(!validated.success) throw validated.error;
+  const response=await bulkAssignService(validated.data.leadIds,validated.data.assigneeId,userId)
+  return res.status(200).json({message:response})
 }

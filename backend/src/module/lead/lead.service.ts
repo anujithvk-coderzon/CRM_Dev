@@ -191,3 +191,22 @@ export async function importStatusService(formId:string,importId:string){
   if(!found) throw new NotFoundError("Import not found")
   return found
 }
+
+export async function bulkAssignService(leadsIds:string[],assigneeId:string,userId:string){
+  const assignee=await prisma.user.findUnique({where:{id:assigneeId},select:{accessExpiresAt:true,role:{select:{permissions:true}}, status:true,name:true}})
+  if(!assignee) throw new NotFoundError("Assignee not found")
+  if(assignee.accessExpiresAt && assignee.accessExpiresAt<new Date()) throw new BadRequestError("This person's access has expired")
+  if(assignee.status!=='ACTIVE') throw new BadRequestError("This person can't sign in, so they can't work this lead")
+  if(assignee.role.permissions.includes("*")) throw new BadRequestError("Leads can't be assigned to the owner")
+  const perms=assignee.role.permissions
+  const canSee=perms.includes("*") || perms.includes('leads.view.own') || perms.includes('leads.view.all')
+  const canEdit=perms.includes("*") || perms.includes('leads.edit.own') || perms.includes('leads.edit.all')
+  if(!canSee || !canEdit) throw new BadRequestError("This person's role permission not allowing leads view or edit so they can't handle leads")
+  const leads=await prisma.lead.findMany({where:{id:{in:leadsIds},OR:[{assignedToId:null},{assignedToId:{not:assigneeId}}]},select:{id:true,assignedTo:{select:{name:true}}}})
+  
+  await prisma.$transaction([
+    ...leads.map((lead)=>prisma.lead.update({where:{id:lead.id},data:{assignedToId:assigneeId,leadEvents:{create:{type:'ASSIGNED',meta:{from:lead.assignedTo?.name ?? null,to:assignee.name},userId}}}})),
+     prisma.activity.updateMany({where:{leadId:{in:leads.map((lead)=>lead.id)},doneAt:null},data:{assignedToId:assigneeId}})
+  ])
+  return `${leads.length} ${leads.length===1 ? "lead" : "leads"} assigned to ${assignee.name}`
+}
