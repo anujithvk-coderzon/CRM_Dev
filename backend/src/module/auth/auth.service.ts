@@ -27,6 +27,8 @@ export async function registerService({ name, email, password }: RegisterInput) 
   await prisma.user.create({
     data: { name, email, password: hashedPassword, isOwner: true, status: "ACTIVE", roleId: ownerRole.id },
   });
+  // every company starts with one branch; the owner sits above all branches
+  await prisma.branch.upsert({ where: { name: "Main branch" }, update: {}, create: { name: "Main branch" } });
   return "Owner registered successfully";
 }
 

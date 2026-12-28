@@ -1,0 +1,118 @@
+/* settings list on the left, the page on the right */
+.settings {
+  display: grid;
+  grid-template-columns: 12rem minmax(0, 1fr);
+  gap: var(--space-m);
+  align-items: start;
+}
+
+.nav {
+  position: sticky;
+  top: var(--space-l);
+  display: grid;
+  gap: var(--space-s);
+}
+
+.heading {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.group {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.groupLabel {
+  margin: 0 0 0.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.link {
+  display: block;
+  padding: 0.45rem 0.7rem;
+  border-radius: var(--radius);
+  border-left: 2px solid transparent;
+  color: var(--ink-muted);
+  font-size: 0.92rem;
+  text-decoration: none;
+  transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+}
+
+.link:hover {
+  color: var(--ink);
+  background: color-mix(in oklch, var(--ink) 5%, transparent);
+}
+
+.link[aria-current="page"] {
+  color: var(--ink);
+  font-weight: 600;
+  background: var(--bg-elev);
+  border-left-color: var(--signal);
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* the page sits in its own pane, with quieter headings than the daily pages */
+.content {
+  min-width: 0;
+  min-height: calc(100dvh - var(--space-l) - var(--space-xl));
+  padding-left: var(--space-m);
+  border-left: 1px solid var(--line);
+  --title-size: 1.6rem;
+  --sub-size: 0.92rem;
+  --head-gap: var(--space-m);
+}
+
+/* phones: the settings list becomes a row of tabs above the page */
+@media (max-width: 860px) {
+  .settings {
+    grid-template-columns: 1fr;
+    gap: var(--space-m);
+  }
+  .content {
+    min-height: 0;
+    padding-left: 0;
+    border-left: 0;
+  }
+  .nav {
+    position: static;
+    display: flex;
+    gap: 0.4rem;
+    overflow-x: auto;
+    padding-bottom: 0.25rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .heading,
+  .groupLabel {
+    display: none;
+  }
+  .group {
+    display: flex;
+    gap: 0.4rem;
+  }
+  .link {
+    white-space: nowrap;
+    border-left: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+  .link[aria-current="page"] {
+    border-bottom-color: var(--signal);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link {
+    transition: none;
+  }
+}

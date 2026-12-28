@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { RequirePermission } from "../../_components/Can";
-import app from "../../_components/app.module.css";
+import { RequirePermission } from "../../../_components/Can";
+import app from "../../../_components/app.module.css";
 import RoleEditor from "../_components/RoleEditor";
 
 export default function EditRolePage() {
@@ -12,7 +12,7 @@ export default function EditRolePage() {
     <RequirePermission permission="roles.edit">
       <ol className={app.crumbs}>
         <li>
-          <Link href="/roles">Roles &amp; permissions</Link>
+          <Link href="/settings/roles">Roles &amp; permissions</Link>
         </li>
         <li aria-current="page">Edit role</li>
       </ol>

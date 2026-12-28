@@ -9,7 +9,7 @@ const BATCH=100
 
 
 export const importWorker=new Worker<ImportJob>("import",async(job)=>{
-  const {importId,formId}=job.data
+  const {importId,formId,branchId}=job.data
   const filePath=`imports/${importId}.csv`
 
   const form=await prisma.form.findUniqueOrThrow({where:{id:formId},select:{fields:true}})
@@ -33,7 +33,7 @@ export const importWorker=new Worker<ImportJob>("import",async(job)=>{
   for(let start=0;start<leads.length;start+=BATCH){
     const part=leads.slice(start,start+BATCH)
     await prisma.$transaction(async(tx)=>{
-      const created=await tx.lead.createManyAndReturn({data:part.map((data)=>({formId,data})),select:{id:true}})
+      const created=await tx.lead.createManyAndReturn({data:part.map((data)=>({formId,branchId,data})),select:{id:true}})
       await tx.leadEvent.createMany({data:created.map((lead)=>({type:"CREATED" as const,meta:{source:"Import"},leadId:lead.id,userId:current.userId}))})
     })
     await prisma.import.update({where:{id:importId},data:{imported:start+part.length}})

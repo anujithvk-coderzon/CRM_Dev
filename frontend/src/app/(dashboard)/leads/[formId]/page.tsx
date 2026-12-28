@@ -542,7 +542,7 @@ function FormLeads() {
                               ) : (
                                 <span className={styles.notFresh} />
                               )}
-                              {show(lead.data[field.key]) ?? "—"}
+                              <span className={styles.nameText}>{show(lead.data[field.key]) ?? "—"}</span>
                             </button>
                             </span>
                           ) : (

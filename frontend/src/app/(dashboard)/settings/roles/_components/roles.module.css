@@ -71,16 +71,18 @@
 
 /* ---------- the role: one card (details, permissions, save) ---------- */
 .roleForm {
+  container: role / inline-size;
   border: 1px solid var(--line);
-  border-radius: calc(var(--radius) + 6px);
+  border-radius: var(--radius);
   background: var(--bg-elev);
+  box-shadow: 0 1px 2px oklch(21% 0.025 250 / 0.05);
   overflow: clip;
 }
 .formTop {
   display: flex;
   align-items: flex-end;
-  gap: var(--space-m);
-  padding: var(--space-m);
+  gap: var(--space-s);
+  padding: 1.25rem var(--space-m);
   border-bottom: 1px solid var(--line);
 }
 .detailFields {
@@ -93,6 +95,10 @@
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
+}
+.detailFields input {
+  min-height: 40px;
+  font-size: 0.95rem;
 }
 .invalid {
   border-color: var(--danger) !important;
@@ -145,19 +151,19 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-s);
-  padding: var(--space-s) var(--space-m);
+  padding: 0.85rem var(--space-m);
   border-bottom: 1px solid var(--line);
-  background: var(--bg);
 }
 .barTitle {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: 1.05rem;
+  font-size: 0.98rem;
   font-weight: 600;
+  letter-spacing: -0.01em;
 }
 .barSub {
-  margin: 0.15rem 0 0;
-  font-size: 0.85rem;
+  margin: 0.1rem 0 0;
+  font-size: 0.82rem;
   color: var(--ink-muted);
 }
 .presets {
@@ -166,8 +172,8 @@
   gap: 0.4rem;
 }
 .chip {
-  min-height: 34px;
-  padding: 0 0.85rem;
+  min-height: 32px;
+  padding: 0 0.8rem;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--bg-elev);
@@ -196,36 +202,37 @@
 /* ---------- workspace: area list + open area ---------- */
 .workspace {
   display: grid;
-  grid-template-columns: 300px minmax(0, 1fr);
+  grid-template-columns: 272px minmax(0, 1fr);
 }
 
-/* the list doubles as the live preview, on the dark field colour */
+/* the list doubles as the live preview; light, so it doesn't compete with the app sidebar */
 .rail {
   align-self: stretch;
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
-  padding: var(--space-m) 0.75rem;
-  background: var(--field);
-  color: var(--field-ink);
+  gap: 0.1rem;
+  padding: 1.1rem 0.6rem var(--space-s);
+  background: var(--bg);
+  border-right: 1px solid var(--line);
 }
 .railHead {
-  margin: 0 0.5rem 0.4rem;
+  margin: 0 0.6rem 0.25rem;
 }
 .railMeta {
-  margin: 0.2rem 0 0;
+  margin: 0.15rem 0 0;
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   letter-spacing: 0.04em;
-  color: var(--field-muted);
+  color: var(--ink-muted);
 }
 .railTitle {
   margin: 0;
+  min-width: 0;
   font-family: var(--font-heading);
-  font-size: 1.2rem;
+  font-size: 0.98rem;
   font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.25;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
   overflow-wrap: anywhere;
 }
 .railGroup {
@@ -234,22 +241,22 @@
   gap: 2px;
 }
 .railCategory {
-  margin: 0.75rem 0.5rem 0.25rem;
+  margin: 0.85rem 0.6rem 0.2rem;
   font-family: var(--font-mono);
   font-size: 0.62rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--field-muted);
+  color: var(--ink-muted);
 }
 .railItem {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
+  gap: 0.1rem;
   width: 100%;
-  padding: 0.6rem 0.65rem 0.6rem 1.45rem;
+  padding: 0.5rem 0.6rem 0.5rem 1.4rem;
   border: 0;
-  border-radius: 9px;
+  border-radius: 8px;
   background: none;
   color: inherit;
   font: inherit;
@@ -260,22 +267,23 @@
 .railItem::before {
   content: "";
   position: absolute;
-  left: 0.65rem;
-  top: 1rem;
+  left: 0.6rem;
+  top: 0.9rem;
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--field-line);
+  background: color-mix(in oklch, var(--ink) 18%, transparent);
   transition: background 200ms ease;
 }
 .railItem:not([data-level="none"])::before {
   background: var(--signal);
 }
 .railItem:hover {
-  background: color-mix(in oklch, var(--field-ink) 6%, transparent);
+  background: color-mix(in oklch, var(--ink) 4%, transparent);
 }
 .railItem[aria-current="true"] {
-  background: color-mix(in oklch, var(--field-ink) 11%, transparent);
+  background: var(--bg-elev);
+  box-shadow: 0 0 0 1px var(--line), 0 1px 2px oklch(21% 0.025 250 / 0.06);
 }
 .railTop {
   display: flex;
@@ -284,25 +292,31 @@
   gap: 0.5rem;
 }
 .railName {
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 600;
+  color: var(--ink);
 }
 .railItem[data-level="none"] .railName {
-  color: var(--field-muted);
+  font-weight: 500;
+  color: color-mix(in oklch, var(--ink) 70%, var(--ink-muted));
 }
 .railCount {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   font-variant-numeric: tabular-nums;
-  color: var(--field-muted);
+  color: var(--ink-muted);
+}
+.railItem:not([data-level="none"]) .railCount {
+  color: var(--ink);
 }
 .railDesc {
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   line-height: 1.4;
-  color: var(--field-muted);
+  color: var(--ink-muted);
 }
-.railItem[aria-current="true"] .railDesc {
-  color: color-mix(in oklch, var(--field-ink) 80%, var(--field-muted));
+/* only areas the role can use get a sentence; "No access to…" eleven times is noise */
+.railItem[data-level="none"] .railDesc {
+  display: none;
 }
 
 /* ---------- the open area ---------- */
@@ -324,20 +338,25 @@
   flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--space-s);
-  padding: var(--space-m) var(--space-m) var(--space-s);
+  gap: 0.75rem var(--space-s);
+  padding: 1.1rem var(--space-m);
   border-bottom: 1px solid var(--line);
+}
+.panelHead {
+  align-items: center;
 }
 .panelTitle {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: 1.6rem;
+  font-size: 1.3rem;
   font-weight: 600;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
 }
 .panelDesc {
   margin: 0.2rem 0 0;
-  font-size: 0.9rem;
+  font-size: 0.86rem;
+  line-height: 1.45;
   color: var(--ink-muted);
 }
 
@@ -350,16 +369,16 @@
   background: color-mix(in oklch, var(--ink) 6%, transparent);
 }
 .levelBtn {
-  min-width: 70px;
+  min-width: 68px;
   white-space: nowrap;
-  min-height: 36px;
+  min-height: 34px;
   padding: 0 0.7rem;
   border: 0;
   border-radius: 8px;
   background: transparent;
   color: var(--ink-muted);
   font: inherit;
-  font-size: 0.86rem;
+  font-size: 0.84rem;
   font-weight: 500;
   cursor: pointer;
   transition: background 160ms ease, color 160ms ease;
@@ -380,8 +399,8 @@
 .tiers {
   display: flex;
   flex-direction: column;
-  gap: var(--space-m);
-  padding: var(--space-m);
+  gap: 1.25rem;
+  padding: 1.25rem var(--space-m) var(--space-m);
 }
 .tierTitle {
   display: flex;
@@ -406,8 +425,14 @@
 .pairs {
   display: flex;
   flex-direction: column;
-  padding: 0.75rem 0.9rem 0.6rem;
+  border: 1px solid var(--line);
   border-radius: var(--radius);
+  overflow: hidden;
+}
+.pairs > .tierTitle {
+  margin: 0;
+  padding: 0.55rem 0.9rem;
+  border-bottom: 1px solid var(--line);
   background: var(--bg);
 }
 .pairRow {
@@ -416,12 +441,13 @@
   justify-content: space-between;
   gap: 0.75rem;
   min-height: 46px;
+  padding: 0 0.6rem 0 0.9rem;
 }
 .pairRow + .pairRow {
   border-top: 1px solid color-mix(in oklch, var(--line) 70%, transparent);
 }
 .permLabel {
-  font-size: 0.92rem;
+  font-size: 0.88rem;
   color: color-mix(in oklch, var(--ink) 80%, var(--ink-muted));
 }
 .permLabel[data-on="true"] {
@@ -449,8 +475,8 @@
 }
 .range span {
   display: block;
-  min-width: 58px;
-  padding: 0.36rem 0.6rem;
+  min-width: 56px;
+  padding: 0.32rem 0.6rem;
   border-radius: 7px;
   font-size: 0.8rem;
   font-weight: 500;
@@ -480,15 +506,15 @@
 /* on/off permissions, two columns */
 .checks {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 0.35rem;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 0.4rem;
 }
 .perm {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 0.7rem;
-  min-height: 46px;
+  gap: 0.65rem;
+  min-height: 42px;
   padding: 0 0.8rem;
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -551,11 +577,12 @@
   justify-content: space-between;
   gap: var(--space-s);
   margin-top: auto;
-  padding: var(--space-s) var(--space-m);
+  padding: 0.75rem var(--space-m);
   border-top: 1px solid var(--line);
+  background: var(--bg);
 }
 .navBtn {
-  min-height: 38px;
+  min-height: 36px;
   padding: 0 0.9rem;
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -576,8 +603,8 @@
   color: var(--ink);
 }
 
-/* ---------- tablet: area list becomes swipeable tabs on top ---------- */
-@media (max-width: 960px) {
+/* ---------- narrow card: area list becomes swipeable tabs on top ---------- */
+@container role (max-width: 760px) {
   .workspace {
     grid-template-columns: 1fr;
   }
@@ -585,7 +612,9 @@
     position: static;
     flex-direction: row;
     gap: 0.4rem;
-    padding: 0.75rem;
+    padding: 0.6rem 0.75rem;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
     overflow-x: auto;
     scroll-snap-type: x proximity;
     scrollbar-width: none;
@@ -601,11 +630,11 @@
   .railItem {
     flex: none;
     width: auto;
-    padding: 0.5rem 0.8rem 0.5rem 1.45rem;
+    padding: 0.45rem 0.8rem 0.45rem 1.4rem;
     scroll-snap-align: start;
   }
   .railItem::before {
-    left: 0.65rem;
+    left: 0.6rem;
     top: 50%;
     transform: translateY(-50%);
   }
@@ -613,7 +642,7 @@
     display: none;
   }
 }
-@media (max-width: 900px) {
+@container role (max-width: 700px) {
   .formTop {
     flex-direction: column;
     align-items: stretch;
@@ -648,7 +677,7 @@
     padding: var(--space-s);
   }
   .panelTitle {
-    font-size: 1.35rem;
+    font-size: 1.2rem;
   }
   .levels {
     width: 100%;
@@ -660,7 +689,7 @@
     flex-direction: column;
     align-items: stretch;
     gap: 0.35rem;
-    padding: 0.5rem 0;
+    padding: 0.55rem 0.6rem 0.55rem 0.9rem;
   }
   .range {
     display: grid;
@@ -722,4 +751,34 @@
   min-height: 34px !important;
   padding: 0 0.6rem !important;
   font-size: 0.84rem !important;
+}
+
+/* ---------- phones: access level picker ---------- */
+@media (max-width: 480px) {
+  /* four levels don't fit side by side at 320px, so they sit in a 2 × 2 grid */
+  .levels {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3px;
+  }
+  .levelBtn {
+    min-width: 0;
+  }
+}
+
+/* ---------- phones: row confirm ("Delete …?") ---------- */
+@media (max-width: 640px) {
+  /* The actions column keeps one width, so the question and its buttons appear right where
+     Delete was tapped, wrapped onto lines instead of running off the edge */
+  .rowActions {
+    flex-wrap: wrap;
+    min-width: 15rem;
+    max-width: 18rem;
+    margin-left: auto;
+    white-space: normal;
+  }
+  .rowActions > .confirmText {
+    flex-basis: 100%;
+    text-align: right;
+  }
 }

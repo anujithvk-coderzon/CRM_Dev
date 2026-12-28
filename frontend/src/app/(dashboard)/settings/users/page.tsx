@@ -4,11 +4,11 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import toast from "react-hot-toast";
-import { api, errorMessage } from "../../_lib/api";
-import { Can, RequirePermission } from "../_components/Can";
-import { can, useUser } from "../_components/UserContext";
-import { PlusIcon } from "../_components/icons";
-import app from "../_components/app.module.css";
+import { api, errorMessage } from "../../../_lib/api";
+import { Can, RequirePermission } from "../../_components/Can";
+import { can, useUser } from "../../_components/UserContext";
+import { PlusIcon } from "../../_components/icons";
+import app from "../../_components/app.module.css";
 import EditUserDialog from "./_components/EditUserDialog";
 import InviteDialog, { type InvitedUser } from "./_components/InviteDialog";
 import styles from "./_components/users.module.css";
@@ -34,7 +34,7 @@ function UsersView() {
   const users = allUsers && roleFilter ? allUsers.filter((u) => u.role.id === roleFilter) : allUsers;
   const filterName = allUsers?.find((u) => u.role.id === roleFilter)?.role.name;
   // Where a role badge leads: the role's edit page, or the roles list if they can only view roles.
-  const roleHref = (id: string) => (can(me, "roles.edit") ? `/roles/${id}` : can(me, "roles.view") ? "/roles" : null);
+  const roleHref = (id: string) => (can(me, "roles.edit") ? `/settings/roles/${id}` : can(me, "roles.view") ? "/settings/roles" : null);
   const [inviteOpen, setInviteOpen] = useState(false);
   const [editing, setEditing] = useState<InvitedUser | null>(null);
   const [confirmBlock, setConfirmBlock] = useState<string | null>(null); // row asking "Block … ?"
@@ -106,7 +106,7 @@ function UsersView() {
         <div className={styles.filterRow}>
           <span className={styles.filterChip}>
             Role: <strong>{filterName ?? "this role"}</strong>
-            <Link href="/users" className={styles.filterClear} aria-label="Show all users">
+            <Link href="/settings/users" className={styles.filterClear} aria-label="Show all users">
               ×
             </Link>
           </span>
@@ -129,6 +129,7 @@ function UsersView() {
                 <th scope="col">Name</th>
                 <th scope="col">Email</th>
                 <th scope="col">Role</th>
+                <th scope="col">Branch</th>
                 <th scope="col">Status</th>
                 <th scope="col">Since</th>
                 {hasActions && (
@@ -161,6 +162,7 @@ function UsersView() {
                       <span className={app.badge}>{u.role.name}</span>
                     )}
                   </td>
+                  <td className={u.branch ? undefined : app.muted}>{u.isOwner ? "All branches" : u.branch?.name ?? "No branch"}</td>
                   <td>
                     {u.status === "INVITED" ? (
                       <span className={styles.statusInvited}>Invited</span>

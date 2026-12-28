@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { RequirePermission } from "../../_components/Can";
-import app from "../../_components/app.module.css";
+import { RequirePermission } from "../../../_components/Can";
+import app from "../../../_components/app.module.css";
 import RoleEditor from "../_components/RoleEditor";
 
 export default function NewRolePage() {
@@ -10,7 +10,7 @@ export default function NewRolePage() {
     <RequirePermission permission="roles.create">
       <ol className={app.crumbs}>
         <li>
-          <Link href="/roles">Roles &amp; permissions</Link>
+          <Link href="/settings/roles">Roles &amp; permissions</Link>
         </li>
         <li aria-current="page">New role</li>
       </ol>

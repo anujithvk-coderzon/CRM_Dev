@@ -5,9 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState, type FormEvent } from "react";
 import toast from "react-hot-toast";
-import { api, errorMessage } from "../../../_lib/api";
-import { roleLock, useUser } from "../../_components/UserContext";
-import app from "../../_components/app.module.css";
+import { api, errorMessage } from "../../../../_lib/api";
+import { roleLock, useUser } from "../../../_components/UserContext";
+import app from "../../../_components/app.module.css";
 import {
   applyLevel,
   byCategory,
@@ -76,7 +76,7 @@ export default function RoleEditor({ roleId }: { roleId?: string }) {
       })
       .catch((err) => {
         toast.error(err instanceof Error && err.message === "Role not found" ? "Role not found" : errorMessage(err));
-        router.push("/roles");
+        router.push("/settings/roles");
       });
   }, [roleId, router, me]);
 
@@ -112,7 +112,7 @@ export default function RoleEditor({ roleId }: { roleId?: string }) {
         setDescription("");
         setSelected([]);
       }
-      router.push("/roles");
+      router.push("/settings/roles");
     } catch (err) {
       if (axios.isAxiosError(err)) {
         const data = err.response?.data;
@@ -131,7 +131,7 @@ export default function RoleEditor({ roleId }: { roleId?: string }) {
       <div className={app.empty}>
         <p className={app.emptyTitle}>The Owner role can’t be changed</p>
         <p className={app.emptyText}>It always has full access, so the workspace can never be locked out.</p>
-        <Link href="/roles" className={app.btnGhost}>
+        <Link href="/settings/roles" className={app.btnGhost}>
           Back to roles
         </Link>
       </div>
@@ -147,7 +147,7 @@ export default function RoleEditor({ roleId }: { roleId?: string }) {
             ? "This is your own role. Changes to it have to come from someone above you, like the owner."
             : "It has permissions you don’t have, so only someone with those permissions (like the owner) can change it."}
         </p>
-        <Link href="/roles" className={app.btnGhost}>
+        <Link href="/settings/roles" className={app.btnGhost}>
           Back to roles
         </Link>
       </div>
@@ -159,7 +159,7 @@ export default function RoleEditor({ roleId }: { roleId?: string }) {
       <div className={app.empty}>
         <p className={app.emptyTitle}>Couldn’t load the permissions</p>
         <p className={app.emptyText}>{loadError}</p>
-        <Link href="/roles" className={app.btnGhost}>
+        <Link href="/settings/roles" className={app.btnGhost}>
           Back to roles
         </Link>
       </div>
@@ -201,7 +201,7 @@ export default function RoleEditor({ roleId }: { roleId?: string }) {
                 setName(e.target.value);
                 setErrors((prev) => ({ ...prev, name: undefined }));
               }}
-              placeholder="e.g. Sales Executive"
+              placeholder="Sales Executive"
               aria-invalid={!!errors.name}
               aria-describedby={errors.name ? `${uid}-name-error` : undefined}
               autoFocus={!roleId}
@@ -221,13 +221,13 @@ export default function RoleEditor({ roleId }: { roleId?: string }) {
               className={app.input}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="e.g. Follows up on their own leads"
+              placeholder="What this role is for"
               maxLength={200}
             />
           </div>
         </div>
         <div className={styles.formActions}>
-          <Link href="/roles" className={app.btnGhost}>
+          <Link href="/settings/roles" className={app.btnGhost}>
             Cancel
           </Link>
           {/* Save appears once the role can do at least one thing */}

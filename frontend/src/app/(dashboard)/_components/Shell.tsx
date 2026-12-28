@@ -2,12 +2,14 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
-import { api, clearSession } from "../../_lib/api";
+import { api, BRANCH_KEY, clearSession } from "../../_lib/api";
+import { BranchContext, type Branch } from "./BranchContext";
 import styles from "./app.module.css";
 import { can, UserContext, type Me } from "./UserContext";
-import { BrandMark, HomeIcon, LeadsIcon, MenuIcon, PlusIcon, ShieldIcon, SignOutIcon, UsersIcon } from "./icons";
+import { BranchIcon, BrandMark, ChatIcon, HomeIcon, LeadsIcon, MenuIcon, PlusIcon, SettingsIcon, SignOutIcon } from "./icons";
+import { settingsLinks } from "../settings/links";
 
 type Form = { id: string; name: string; _count?: { leads: number } };
 
@@ -27,6 +29,10 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<Me | null>(null);
   const [forms, setForms] = useState<Form[]>([]);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [branches, setBranches] = useState<Branch[]>([]);
+  const [branchId, setBranchId] = useState(""); // the branch the owner has entered ("" = at company level)
+  const [branchReady, setBranchReady] = useState(false); // false until we know which branch (if any) is entered
+  const leftBranch = useRef(false); // true after "All branches", so a one-branch company isn't pushed straight back in
 
   // Who is logged in? If not logged in, the api interceptor sends us to /login.
   useEffect(() => {
@@ -44,6 +50,52 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       .catch(() => setForms([]));
     setMenuOpen(false); // close the mobile menu after navigating
   }, [pathname]);
+
+  // Owner, or a role with "branches.view" (e.g. the owner's PA): they pick a branch first, then work inside it.
+  const seesAllBranches = can(user, "branches.view");
+  const [branchReload, setBranchReload] = useState(0);
+  useEffect(() => {
+    if (!seesAllBranches) return;
+    api
+      .get("/branches")
+      .then((res) => {
+        const list: Branch[] = res.data.branches;
+        setBranches(list);
+        const saved = localStorage.getItem(BRANCH_KEY) ?? "";
+        // a branch that no longer exists falls back to the Branches screen
+        const valid = list.some((b) => b.id === saved) ? saved : "";
+        if (!valid) localStorage.removeItem(BRANCH_KEY);
+        setBranchId(valid);
+      })
+      .catch(() => setBranches([]))
+      .finally(() => setBranchReady(true));
+  }, [seesAllBranches, pathname, branchReload]);
+
+  function setBranch(id: string) {
+    if (id) localStorage.setItem(BRANCH_KEY, id);
+    else localStorage.removeItem(BRANCH_KEY);
+    setBranchId(id);
+  }
+
+  // Home and Leads show one branch's data, so these people must be inside a branch to use them.
+  const branch = branches.find((b) => b.id === branchId);
+  const atCompany = seesAllBranches && !branch;
+  // Forms and their fields are company-wide; only Home and a form's leads belong to one branch.
+  const formLeads = pathname.match(/^\/leads\/(?!new$)([^/]+)$/)?.[1]; // the form id on /leads/<formId>
+  const isBranchPage = pathname === "/home" || !!formLeads;
+  useEffect(() => {
+    if (!atCompany || !branchReady || !isBranchPage) return;
+    // a company with a single branch never has to choose
+    if (branches.length === 1 && !leftBranch.current) setBranch(branches[0]!.id);
+    // no branch open: a form opens on its fields (company-wide), not on one branch's leads
+    else router.replace(formLeads ? `/leads/${formLeads}/fields` : "/branches");
+  }, [atCompany, branchReady, isBranchPage, formLeads, branches, router]);
+
+  function leaveBranch() {
+    leftBranch.current = true;
+    setBranch("");
+    router.push("/branches");
+  }
 
   // Escape closes the mobile menu.
   useEffect(() => {
@@ -71,7 +123,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     <div className={styles.shell}>
       {/* Mobile top bar */}
       <header className={styles.topbar}>
-        <Link href="/home" className={styles.brand}>
+        <Link href={atCompany ? "/branches" : "/home"} className={styles.brand}>
           <BrandMark className={styles.brandMark} />
           CRM
         </Link>
@@ -90,18 +142,42 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       {menuOpen && <button type="button" className={styles.scrim} aria-label="Close menu" onClick={() => setMenuOpen(false)} />}
 
       <aside id="app-sidebar" className={`${styles.sidebar} ${menuOpen ? styles.sidebarOpen : ""}`}>
-        <Link href="/home" className={styles.brand}>
+        <Link href={atCompany ? "/branches" : "/home"} className={styles.brand}>
           <BrandMark className={styles.brandMark} />
           CRM
         </Link>
 
+        {/* Inside a branch: its name, and the way back out */}
+        {seesAllBranches && branch && (
+          <div className={styles.inBranch}>
+            <button type="button" className={styles.backLink} onClick={leaveBranch}>
+              ← All branches
+            </button>
+            <p className={styles.branchName}>{branch.name}</p>
+          </div>
+        )}
+
         <nav aria-label="Main">
-          <p className={styles.navLabel}>Workspace</p>
+          <p className={styles.navLabel}>{atCompany ? "Company" : "Workspace"}</p>
           <div className={styles.nav}>
-            <Link href="/home" className={navClass("/home")} aria-current={isActive("/home") ? "page" : undefined}>
-              <HomeIcon className={styles.navIcon} />
-              <span className={styles.navText}>Home</span>
-            </Link>
+            {atCompany ? (
+              <Link href="/branches" className={navClass("/branches")} aria-current={isActive("/branches") ? "page" : undefined}>
+                <BranchIcon className={styles.navIcon} />
+                <span className={styles.navText}>Branches</span>
+                <span className={styles.navCount}>{branches.length}</span>
+              </Link>
+            ) : (
+              <Link href="/home" className={navClass("/home")} aria-current={isActive("/home") ? "page" : undefined}>
+                <HomeIcon className={styles.navIcon} />
+                <span className={styles.navText}>Home</span>
+              </Link>
+            )}
+            {can(user, "whatsapp.management") && (
+              <Link href="/whatsapp" className={navClass("/whatsapp")} aria-current={isActive("/whatsapp") ? "page" : undefined}>
+                <ChatIcon className={styles.navIcon} />
+                <span className={styles.navText}>WhatsApp</span>
+              </Link>
+            )}
             {canSeeForms && (
               <>
             <Link href="/leads" className={navClass("/leads")} aria-current={isActive("/leads") ? "page" : undefined}>
@@ -112,7 +188,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 
             <div className={styles.subnav}>
               {forms.map((form) => {
-                const href = `/leads/${form.id}`;
+                const href = atCompany ? `/leads/${form.id}/fields` : `/leads/${form.id}`;
                 const active = pathname.startsWith(href);
                 return (
                   <Link
@@ -137,27 +213,18 @@ export default function Shell({ children }: { children: React.ReactNode }) {
             )}
           </div>
 
-          {/* Team: each link needs its own permission (the owner has all) */}
-          {(can(user, "users.view") || can(user, "roles.view")) && (
+          {/* Company setup lives in Settings, not in the daily menu */}
+          {settingsLinks(user).length > 0 && (
             <div className={styles.navGroup}>
-              <p className={styles.navLabel}>Team</p>
               <div className={styles.nav}>
-                {can(user, "users.view") && (
-                  <Link href="/users" className={navClass("/users")} aria-current={isActive("/users") ? "page" : undefined}>
-                    <UsersIcon className={styles.navIcon} />
-                    <span className={styles.navText}>Users</span>
-                  </Link>
-                )}
-                {can(user, "roles.view") && (
-                  <Link
-                    href="/roles"
-                    className={[styles.navItem, pathname.startsWith("/roles") ? styles.navActive : ""].join(" ")}
-                    aria-current={pathname.startsWith("/roles") ? "page" : undefined}
-                  >
-                    <ShieldIcon className={styles.navIcon} />
-                    <span className={styles.navText}>Roles &amp; permissions</span>
-                  </Link>
-                )}
+                <Link
+                  href="/settings"
+                  className={[styles.navItem, pathname.startsWith("/settings") ? styles.navActive : ""].join(" ")}
+                  aria-current={pathname.startsWith("/settings") ? "page" : undefined}
+                >
+                  <SettingsIcon className={styles.navIcon} />
+                  <span className={styles.navText}>Settings</span>
+                </Link>
               </div>
             </div>
           )}
@@ -187,7 +254,11 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 
       <main className={styles.main}>
         <div className={styles.mainInner}>
-          <UserContext value={user}>{children}</UserContext>
+          <UserContext value={user}>
+            <BranchContext value={{ branches, branchId, setBranch, reloadBranches: () => setBranchReload((n) => n + 1) }}>
+              <div key={branchId}>{atCompany && isBranchPage ? null : children}</div>
+            </BranchContext>
+          </UserContext>
         </div>
       </main>
     </div>

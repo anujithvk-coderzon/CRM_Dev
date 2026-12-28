@@ -10,7 +10,7 @@ export async function permissions(req:Request,res:Response) {
 }
 
 export async function roles(req:Request,res:Response){
-  const roles=await rolesService()
+  const roles=await rolesService(req.branchId)
   return res.status(200).json({message:"Success",roles})
 }
 

@@ -23,9 +23,15 @@ export async function permissionService(id:string) {
 }
 
 
-export async function rolesService(){
-  const roles=await prisma.role.findMany({orderBy:{createdAt:"asc"},include:{_count:{select:{users:true}}}})
-  return roles
+// Roles are company-wide. Two counts per role:
+// _count.users = the opened branch's people, plus the owner (who sits above every branch)
+// totalUsers   = everyone in the company with the role (deleting a role moves all of them, not only this branch's)
+export async function rolesService(branchId?:string){
+  const [roles,totals]=await Promise.all([
+    prisma.role.findMany({orderBy:{createdAt:"asc"},include:{_count:{select:{users:branchId ? {where:{OR:[{branchId},{isOwner:true}]}} : true}}}}),
+    prisma.user.groupBy({by:["roleId"],_count:{_all:true}}),
+  ])
+  return roles.map((role)=>({...role,totalUsers:totals.find((total)=>total.roleId===role.id)?._count._all ?? 0}))
 }
 
 export async function createRoleService(id:string,data:RoleInput) {

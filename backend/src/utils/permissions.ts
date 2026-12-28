@@ -1,6 +1,14 @@
-
-
 export const PERMISSION_MODULES = [
+  {
+    key: "whatsapp",
+    label:"Whatsapp",
+    category:"Communication",
+    permissions:[
+      {
+        key:"whatsapp.management", label:"View & Manage whatsapp communication"
+      }
+    ]
+  },
   {
     key: "leads",
     label: "Leads",
@@ -104,6 +112,14 @@ export const PERMISSION_MODULES = [
     ],
   },
   {
+    key: "branches",
+    label: "Branches",
+    category: "Administration",
+    permissions: [
+      { key: "branches.view", label: "See and switch between all branches" }
+    ],
+  },
+  {
     key: "roles",
     label: "Roles",
     category: "Administration",
@@ -120,7 +136,7 @@ export const PERMISSION_MODULES = [
     category: "Administration",
     permissions: [
       { key: "settings.view", label: "View settings" },
-      { key: "settings.edit", label: "Edit settings (lead statuses, deal stages, company info)" },
+      { key: "settings.edit", label: "Edit company settings" },
     ],
   },
 ] as const;

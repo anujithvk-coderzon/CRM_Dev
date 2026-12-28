@@ -3,6 +3,7 @@ import { z } from "zod";
 export const inviteSchema = z.object({
   email: z.string().trim().toLowerCase().pipe(z.email("Enter a valid email")),
   roleId: z.string().min(1, "Pick a role"),
+  branchId: z.string().optional(),
 });
 
 export type InviteInput = z.infer<typeof inviteSchema>;

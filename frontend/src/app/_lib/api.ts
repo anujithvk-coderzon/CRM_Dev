@@ -11,7 +11,12 @@ export function saveSession(token: string) {
 
 export function clearSession() {
   accessToken = null;
+  if (typeof window !== "undefined") localStorage.removeItem(BRANCH_KEY);
 }
+
+// The owner's chosen branch, sent with every request. Missing = all branches.
+// The backend only trusts it for the owner; everyone else is locked to their own branch.
+export const BRANCH_KEY = "branchId";
 
 let refreshInProgress: Promise<string> | null = null;
 
@@ -35,6 +40,8 @@ api.interceptors.request.use((config) => {
   if (accessToken) {
     config.headers.Authorization = `Bearer ${accessToken}`;
   }
+  const branchId = typeof window !== "undefined" ? localStorage.getItem(BRANCH_KEY) : null;
+  if (branchId) config.headers["X-Branch-Id"] = branchId;
   return config;
 });
 

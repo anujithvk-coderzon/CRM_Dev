@@ -11,6 +11,8 @@ import tagRoutes from "./module/tag/tag.routes.js";
 import leadRoutes from "./module/lead/lead.routes.js";
 import activityRoutes from "./module/activity/activity.routes.js";
 import homeRoutes from "./module/home/home.routes.js";
+import whatsappRoutes from "./module/whatsapp/whatsapp.routes.js"
+import branchRoutes from "./module/branch/branch.routes.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 
 const app = express();
@@ -39,6 +41,9 @@ app.use("/api/tags", tagRoutes);
 app.use("/api/leads", leadRoutes);
 app.use("/api/activities", activityRoutes);
 app.use("/api/home", homeRoutes);
+app.use('/api/whatsapp',whatsappRoutes)
+app.use("/api/branches", branchRoutes);
+app.get('/privacy',(_req,res)=>res.send('We store customer WhatsApp messages only to respond to enquiries and never share them.'))
 
 app.use(errorHandler);
 

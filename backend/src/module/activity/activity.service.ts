@@ -2,12 +2,12 @@ import { prisma } from "../../lib/prisma.js";
 import { BadRequestError, ForbiddenError, NotFoundError, UnauthorizedError } from "../../utils/AppError.js";
 import type { ActivityCreateInput } from './activity.validation.js';
 
-export async function createActivityService(leadId:string,data:ActivityCreateInput,userId:string){
+export async function createActivityService(leadId:string,data:ActivityCreateInput,userId:string,branchId?:string){
   const user=await prisma.user.findUnique({where:{id:userId},select:{role:{select:{permissions:true}}}})
   if(!user) throw new UnauthorizedError("Please login")
   const perms=user.role.permissions
   const lead=await prisma.lead.findUnique({where:{id:leadId}})
-  if(!lead) throw new NotFoundError("Lead not found")
+  if(!lead || (branchId && lead.branchId!==branchId)) throw new NotFoundError("Lead not found")
   const canEditAll=perms.includes('*') || perms.includes('leads.edit.all')
   const isMine=lead.assignedToId===userId
   if(!canEditAll && !isMine) throw new ForbiddenError("You can only add follow-ups to your own leads")
@@ -25,12 +25,12 @@ export async function createActivityService(leadId:string,data:ActivityCreateInp
   return activity
 }
 
-export async function completeActivityService(activityId:string,userId:string){
+export async function completeActivityService(activityId:string,userId:string,branchId?:string){
   const user=await prisma.user.findUnique({where:{id:userId},select:{role:{select:{permissions:true}}}})
   if(!user) throw new UnauthorizedError("Please login")
   const perms=user.role.permissions
-  const activity=await prisma.activity.findUnique({where:{id:activityId},include:{lead:{select:{assignedToId:true}}}})
-  if(!activity) throw new NotFoundError("Follow-up not found")
+  const activity=await prisma.activity.findUnique({where:{id:activityId},include:{lead:{select:{assignedToId:true,branchId:true}}}})
+  if(!activity || (branchId && activity.lead.branchId!==branchId)) throw new NotFoundError("Follow-up not found")
   const canEditAll=perms.includes('*') || perms.includes('leads.edit.all')
   const isMine=activity.lead.assignedToId===userId
   if(!canEditAll && !isMine) throw new ForbiddenError("You can only change your own leads")
@@ -44,12 +44,12 @@ export async function completeActivityService(activityId:string,userId:string){
   return next
 }
 
-export async function updateActivityService(activityId:string,data:ActivityCreateInput,userId:string){
+export async function updateActivityService(activityId:string,data:ActivityCreateInput,userId:string,branchId?:string){
   const user=await prisma.user.findUnique({where:{id:userId},select:{role:{select:{permissions:true}}}})
   if(!user) throw new UnauthorizedError("Please login")
   const perms=user.role.permissions
-  const activity=await prisma.activity.findUnique({where:{id:activityId},include:{lead:{select:{assignedToId:true}}}})
-  if(!activity) throw new NotFoundError("Follow-up not found")
+  const activity=await prisma.activity.findUnique({where:{id:activityId},include:{lead:{select:{assignedToId:true,branchId:true}}}})
+  if(!activity || (branchId && activity.lead.branchId!==branchId)) throw new NotFoundError("Follow-up not found")
   const canEditAll=perms.includes('*') || perms.includes('leads.edit.all')
   const isMine=activity.lead.assignedToId===userId
   if(!canEditAll && !isMine) throw new ForbiddenError("You can only change your own leads")
@@ -61,12 +61,12 @@ export async function updateActivityService(activityId:string,data:ActivityCreat
   return next
 }
 
-export async function deleteActivityService(activityId:string,userId:string){
+export async function deleteActivityService(activityId:string,userId:string,branchId?:string){
   const user=await prisma.user.findUnique({where:{id:userId},select:{role:{select:{permissions:true}}}})
   if(!user) throw new UnauthorizedError("Please login")
   const perms=user.role.permissions
-  const activity=await prisma.activity.findUnique({where:{id:activityId},include:{lead:{select:{assignedToId:true}}}})
-  if(!activity) throw new NotFoundError("Follow-up not found")
+  const activity=await prisma.activity.findUnique({where:{id:activityId},include:{lead:{select:{assignedToId:true,branchId:true}}}})
+  if(!activity || (branchId && activity.lead.branchId!==branchId)) throw new NotFoundError("Follow-up not found")
   const canEditAll=perms.includes('*') || perms.includes('leads.edit.all')
   const isMine=activity.lead.assignedToId===userId
   if(!canEditAll && !isMine) throw new ForbiddenError("You can only change your own leads")

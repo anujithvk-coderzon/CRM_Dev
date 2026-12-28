@@ -6,6 +6,7 @@ import { raiseToasts } from "../../../_components/AppToaster";
 import { api, errorMessage } from "../../../_lib/api";
 import { can, useUser } from "../../_components/UserContext";
 import app from "../../_components/app.module.css";
+import CallLog from "./CallLog";
 import FollowUp, { type Activity } from "./FollowUp";
 import LeadTags, { type Tag } from "./LeadTags";
 import LeadHistory from "./LeadHistory";
@@ -98,6 +99,23 @@ export default function LeadDrawer({
     !!lead &&
     (can(me, "leads.delete.all") || (can(me, "leads.delete.own") && mine));
   const [confirmDelete, setConfirmDelete] = useState(false);
+
+  // Pressing Call starts a "how did it go?" question for this lead. It stays until answered,
+  // also after a reload: on a phone the browser may drop the page while the dialer is open.
+  const [callAt, setCallAt] = useState<number | null>(null);
+  const callKey = `call:${lead?.id}`;
+  useEffect(() => {
+    setCallAt(lead ? Number(sessionStorage.getItem(`call:${lead.id}`)) || null : null);
+  }, [lead?.id]);
+  function startCall() {
+    if (!canEdit) return; // someone who can't change the lead can't log a call on it
+    sessionStorage.setItem(callKey, String(Date.now()));
+    setCallAt(Date.now());
+  }
+  function endCall() {
+    sessionStorage.removeItem(callKey);
+    setCallAt(null);
+  }
 
   async function deleteLead() {
     if (!lead) return;
@@ -204,9 +222,9 @@ export default function LeadDrawer({
     return () => window.removeEventListener("keydown", onKey);
   }, [lead, onMove]);
 
-  // The first filled field is the lead's name (title).
+  // The lead's name (title): the first filled text field, else the first filled field.
   const titleField = lead
-    ? fields.find((f) => show(lead.data[f.key]))
+    ? fields.find((f) => f.type === "TEXT" && show(lead.data[f.key])) ?? fields.find((f) => show(lead.data[f.key]))
     : undefined;
   const title = lead && titleField ? show(lead.data[titleField.key])! : "Lead";
   const initials = title
@@ -319,6 +337,19 @@ export default function LeadDrawer({
 
           {/* Everything between the fixed header and footer scrolls together */}
           <div className={styles.drawerBody}>
+            {callAt && canEdit && (
+              <CallLog
+                key={lead.id}
+                lead={lead}
+                name={title}
+                startedAt={callAt}
+                onDismiss={endCall}
+                onSaved={(updated) => {
+                  endCall();
+                  onUpdated(updated);
+                }}
+              />
+            )}
             {(phone || email) && (
               <div className={styles.contact}>
                 {phone && (
@@ -326,6 +357,7 @@ export default function LeadDrawer({
                     className={styles.contactBtn}
                     href={`tel:${phone.replace(/\s+/g, "")}`}
                     onClick={(e) => {
+                      startCall();
                       if (onPhone()) return; // the dialer opens
                       e.preventDefault();
                       copy(phone, `Number copied: ${phone}`);
@@ -613,7 +645,7 @@ export default function LeadDrawer({
                           ) : f.type === "EMAIL" ? (
                             <a href={`mailto:${value}`}>{value}</a>
                           ) : f.type === "PHONE" ? (
-                            <a href={`tel:${value.replace(/\s+/g, "")}`}>
+                            <a href={`tel:${value.replace(/\s+/g, "")}`} onClick={startCall}>
                               {value}
                             </a>
                           ) : (

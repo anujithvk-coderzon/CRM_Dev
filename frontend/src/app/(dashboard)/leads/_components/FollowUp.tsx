@@ -30,13 +30,13 @@ export function when(iso: string) {
 }
 
 // A Date as the value a datetime-local input expects (local time, no seconds).
-const toInput = (d: Date) => {
+export const toInput = (d: Date) => {
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 };
 
 // One-tap times; "10:00 on day N" for the later ones.
-function quickPicks() {
+export function quickPicks() {
   const inTwoHours = new Date(Date.now() + 2 * 3600000);
   inTwoHours.setMinutes(inTwoHours.getMinutes() < 30 ? 30 : 60, 0, 0);
   const at10 = (days: number) => {

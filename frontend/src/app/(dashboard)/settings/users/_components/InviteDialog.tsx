@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import toast from "react-hot-toast";
-import { raiseToasts } from "../../../_components/AppToaster";
-import { api, errorMessage } from "../../../_lib/api";
-import { assignableRoles, can, useUser } from "../../_components/UserContext";
-import app from "../../_components/app.module.css";
+import { raiseToasts } from "../../../../_components/AppToaster";
+import { api, errorMessage } from "../../../../_lib/api";
+import { assignableRoles, can, useUser } from "../../../_components/UserContext";
+import app from "../../../_components/app.module.css";
 import styles from "./users.module.css";
 
 export type InvitedUser = {
@@ -18,6 +18,7 @@ export type InvitedUser = {
   createdAt: string;
   accessExpiresAt?: string | null;
   role: { id: string; name: string };
+  branch?: { id: string; name: string } | null;
 };
 type Role = { id: string; name: string; description: string | null; permissions: string[] };
 type Errors = { email?: string; roleId?: string };
@@ -25,6 +26,7 @@ type Errors = { email?: string; roleId?: string };
 type Props = {
   open: boolean;
   inviterName: string;
+  branch?: { id: string; name: string } | null; // set when inviting from a branch card: the person joins that branch
   onClose: () => void;
   onInvited: (user: InvitedUser) => void;
 };
@@ -32,7 +34,7 @@ type Props = {
 const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
 
 // Invite a teammate: email + role on the left, the exact email they'll get on the right.
-export default function InviteDialog({ open, inviterName, onClose, onInvited }: Props) {
+export default function InviteDialog({ open, inviterName, branch, onClose, onInvited }: Props) {
   const me = useUser();
   const ref = useRef<HTMLDialogElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
@@ -88,7 +90,7 @@ export default function InviteDialog({ open, inviterName, onClose, onInvited }: 
 
     setSending(true);
     try {
-      const res = await api.post("/users/invite", { email: email.trim().toLowerCase(), roleId });
+      const res = await api.post("/users/invite", { email: email.trim().toLowerCase(), roleId, ...(branch && { branchId: branch.id }) });
       toast.success(res.data.message);
       onInvited(res.data.user);
       reset();
@@ -114,9 +116,9 @@ export default function InviteDialog({ open, inviterName, onClose, onInvited }: 
       <form className={styles.form} onSubmit={handleSubmit} noValidate>
         <div className={styles.head}>
           <div>
-            <p className={styles.eyebrow}>Team</p>
+            <p className={styles.eyebrow}>{branch ? "Branch" : "Team"}</p>
             <h2 id="invite-title" className={styles.title}>
-              Invite a teammate
+              {branch ? `Invite people to ${branch.name}` : "Invite a teammate"}
             </h2>
           </div>
           <button type="button" className={styles.close} onClick={onClose} aria-label="Close">
@@ -204,7 +206,7 @@ export default function InviteDialog({ open, inviterName, onClose, onInvited }: 
                   </>
                 )}
                 {totalRoles === 0 && can(me, "roles.create") && (
-                  <Link href="/roles/new" className={styles.noticeLink} onClick={onClose}>
+                  <Link href="/settings/roles/new" className={styles.noticeLink} onClick={onClose}>
                     Create a role →
                   </Link>
                 )}

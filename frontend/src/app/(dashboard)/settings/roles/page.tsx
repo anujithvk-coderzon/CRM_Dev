@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
-import { api, errorMessage } from "../../_lib/api";
-import { Can, RequirePermission } from "../_components/Can";
-import { assignableRoles, can, roleLock, useUser } from "../_components/UserContext";
-import app from "../_components/app.module.css";
+import { api, errorMessage } from "../../../_lib/api";
+import { Can, RequirePermission } from "../../_components/Can";
+import { assignableRoles, can, roleLock, useUser } from "../../_components/UserContext";
+import app from "../../_components/app.module.css";
 import CoverageStrip from "./_components/CoverageStrip";
 import { choiceCount, choicesOn, OWNER, type PermissionModule, type Role } from "./_components/permissions";
 import styles from "./_components/roles.module.css";
@@ -44,7 +44,8 @@ function RolesList() {
   }
 
   async function remove(role: Role) {
-    const people = role._count?.users ?? 0;
+    const inBranch = role._count?.users ?? 0;
+    const people = role.totalUsers ?? inBranch; // deleting a role moves everyone who has it, in every branch
     if (people > 0 && !moveTo) {
       toast.error("Choose a role to move them to");
       return;
@@ -56,7 +57,7 @@ function RolesList() {
       setRoles((prev) =>
         prev!
           .filter((r) => r.id !== role.id)
-          .map((r) => (r.id === moveTo ? { ...r, _count: { users: (r._count?.users ?? 0) + people } } : r)),
+          .map((r) => (r.id === moveTo ? { ...r, _count: { users: (r._count?.users ?? 0) + inBranch }, totalUsers: (r.totalUsers ?? 0) + people } : r)),
       );
       toast.success(typeof res.data?.message === "string" ? res.data.message : `“${role.name}” deleted`);
       setConfirmId(null);
@@ -82,7 +83,7 @@ function RolesList() {
         </div>
         <Can permission="roles.create">
           <div className={app.actions}>
-            <Link href="/roles/new" className={app.btn}>
+            <Link href="/settings/roles/new" className={app.btn}>
               New role
             </Link>
           </div>
@@ -114,6 +115,7 @@ function RolesList() {
               {roles.map((role) => {
                 const isOwner = role.name === OWNER;
                 const users = role._count?.users ?? 0;
+                const everyone = role.totalUsers ?? users; // across every branch: what a delete has to move
                 return (
                   <tr key={role.id}>
                     <td>
@@ -129,7 +131,7 @@ function RolesList() {
                     <td className={styles.count}>{isOwner ? "All" : total ? `${countOf(role)} / ${total}` : role.permissions.length}</td>
                     <td className={app.num}>
                       {users > 0 && !isOwner && can(user, "users.view") ? (
-                        <Link href={`/users?role=${role.id}`} className={styles.countLink} title={`See the ${users} ${users === 1 ? "person" : "people"} with this role`}>
+                        <Link href={`/settings/users?role=${role.id}`} className={styles.countLink} title={`See the ${users} ${users === 1 ? "person" : "people"} with this role`}>
                           {users}
                         </Link>
                       ) : (
@@ -146,11 +148,12 @@ function RolesList() {
                       {!isOwner && !roleLock(user, role) && (
                         <div className={styles.rowActions}>
                           {confirmId === role.id ? (
-                            users > 0 ? (
+                            everyone > 0 ? (
                               // People still have this role: pick where they go, then delete.
                               <>
                                 <label className={styles.confirmText} htmlFor={`move-${role.id}`}>
-                                  Move {users} {users === 1 ? "person" : "people"} to
+                                  Move {everyone} {everyone === 1 ? "person" : "people"}
+                                  {everyone > users ? " (all branches)" : ""} to
                                 </label>
                                 <select
                                   id={`move-${role.id}`}
@@ -191,7 +194,7 @@ function RolesList() {
                           ) : (
                             <>
                               <Can permission="roles.edit">
-                                <Link href={`/roles/${role.id}`} className={`${app.btnGhost} ${styles.small}`}>
+                                <Link href={`/settings/roles/${role.id}`} className={`${app.btnGhost} ${styles.small}`}>
                                   Edit
                                 </Link>
                               </Can>
@@ -226,7 +229,7 @@ function RolesList() {
             invite people into it.
           </p>
           {can(user, "roles.create") && (
-            <Link href="/roles/new" className={app.btn}>
+            <Link href="/settings/roles/new" className={app.btn}>
               New role
             </Link>
           )}

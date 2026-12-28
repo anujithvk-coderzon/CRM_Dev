@@ -8,7 +8,7 @@ export async function createForm(req:Request,res:Response){
 }
 
 export async function forms(req:Request,res:Response){
-  const forms=await formsService(req.id!)
+  const forms=await formsService(req.id!,req.branchId)
   return res.status(200).json({message:"Success",forms})
 }
 

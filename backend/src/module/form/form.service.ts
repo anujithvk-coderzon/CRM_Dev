@@ -6,12 +6,12 @@ export async function createFormService(name:string,description?:string){
   return form
 }
 
-export async function formsService(userId:string){
+export async function formsService(userId:string,branchId?:string){
   const user=await prisma.user.findUnique({where:{id:userId},select:{role:{select:{permissions:true}}}})
   if(!user) throw new UnauthorizedError("Please login")
   const perms=user.role.permissions
   const all=perms.includes('*') || perms.includes('leads.view.all')
-  const forms=await prisma.form.findMany({orderBy:{createdAt:"desc"},include:{_count:{select:{fields:true,leads:all ? true : {where:{assignedToId:userId}}}}}})
+  const forms=await prisma.form.findMany({orderBy:{createdAt:"desc"},include:{_count:{select:{fields:true,leads:{where:{...(branchId && {branchId}),...(all ? {} : {assignedToId:userId})}}}}}})
   return forms
 }
 
@@ -22,8 +22,9 @@ export async function formService(id:string){
 }
 
 export async function addFieldService(formId:string,field:any){
-  const count=await prisma.formField.count({where:{formId}})
-  const created=await prisma.formField.create({data:{formId,label:field.label,key:field.key,type:field.type,required:field.required ?? false,options:field.options ?? [],placeholder:field.placeholder,order:count}})
+  // after the last field; a count would repeat a position once a field has been removed
+  const last=await prisma.formField.findFirst({where:{formId},orderBy:{order:"desc"},select:{order:true}})
+  const created=await prisma.formField.create({data:{formId,label:field.label,key:field.key,type:field.type,required:field.required ?? false,options:field.options ?? [],placeholder:field.placeholder,order:(last?.order ?? -1)+1}})
   return created
 }
 

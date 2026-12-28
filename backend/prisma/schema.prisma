@@ -57,6 +57,7 @@ enum LeadEventType {
   FOLLOWUP_DONE
   NOTE
   ENQUIRED_AGAIN
+  BRANCH_CHANGED
 }
 
 model User {
@@ -77,8 +78,22 @@ model User {
   createdActivities Activity[] @relation("ActivityCreator")
   leadEvents        LeadEvent[]
   imports           Import[]
+  whatsappMessages  WhatsAppMessage[]
+  branchId          String?
+  branch            Branch?    @relation(fields: [branchId], references: [id], onDelete: SetNull)
   @@index([isOwner])
+  @@index([branchId])
   @@map("users")
+}
+
+model Branch {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  users     User[]
+  leads     Lead[]
+  @@map("branches")
 }
 
 model Role{
@@ -144,8 +159,11 @@ model Lead {
   activities   Activity[]
   tags         Tag[]
   leadEvents   LeadEvent[]
+  branchId     String?
+  branch       Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
   @@index([formId])
   @@index([assignedToId])
+  @@index([branchId])
   @@map("leads")
 }
 
@@ -197,4 +215,41 @@ model Import {
 
   @@index([formId, createdAt])
   @@map("imports")
+}
+enum ConversationStatus {
+  OPEN
+  CLOSED
+}
+
+enum MessageSender {
+  CUSTOMER
+  USER
+}
+
+model WhatsAppConversation {
+  id            String             @id @default(uuid())
+  waId          String             @unique
+  name          String?
+  status        ConversationStatus @default(OPEN)
+  lastMessageAt DateTime           @default(now())
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+  messages      WhatsAppMessage[]
+  @@map("whatsapp_conversations")
+}
+
+model WhatsAppMessage {
+  id             String               @id @default(uuid())
+  conversationId String
+  conversation   WhatsAppConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender         MessageSender
+  type           String               @default("text")
+  text           String?
+  waMessageId    String?              @unique
+  status         String?
+  userId         String?
+  user           User?                @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt      DateTime             @default(now())
+  @@index([conversationId, createdAt])
+  @@map("whatsapp_messages")
 }

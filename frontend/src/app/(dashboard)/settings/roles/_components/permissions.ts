@@ -7,7 +7,8 @@ export type Role = {
   name: string;
   description: string | null;
   permissions: string[];
-  _count?: { users: number };
+  _count?: { users: number }; // people with this role in the branch being viewed
+  totalUsers?: number; // people with this role in the whole company
 };
 
 export const OWNER = "Owner";
@@ -99,6 +100,8 @@ export function applyLevel(selected: string[], m: PermissionModule, level: Level
 // Switch one simple permission on/off. Anything needs "view", so it's added (or everything removed with it).
 export function toggleKey(selected: string[], m: PermissionModule, key: string) {
   const views = keysOf(m).filter((k) => tierOf(k) === "view");
+  // an area with no "view" permission (e.g. WhatsApp) is a plain on/off
+  if (!views.length) return selected.includes(key) ? selected.filter((k) => k !== key) : [...selected, key];
   if (selected.includes(key)) {
     const next = selected.filter((k) => k !== key);
     return views.some((v) => next.includes(v)) ? next : next.filter((k) => !keysOf(m).includes(k));
