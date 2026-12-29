@@ -31,7 +31,7 @@ export default function BranchesPage() {
   const [deleting, setDeleting] = useState(false);
 
   if (!me) return null; // still loading /auth/me
-  if (!can(me, "branches.view")) {
+  if (!can(me, "branches.management")) {
     return (
       <div className={app.empty}>
         <p className={app.emptyTitle}>No access</p>

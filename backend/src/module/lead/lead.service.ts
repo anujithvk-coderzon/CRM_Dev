@@ -54,7 +54,9 @@ export async function createLeadService(formId:string,data:any,userId:string,bra
     if(field.required && (value===undefined || value==="")) throw new BadRequestError(`${field.label} is required`)
     if(value!==undefined && value!=="") lead[field.key]=value
   }
-  await prisma.lead.create({data:{formId,branchId,data:lead as object,assignedToId:userId,leadEvents:{create:{type:"CREATED",userId}}}})
+  // the owner doesn't work leads (they can't be assigned one), so a lead they add starts unassigned
+  const creator=await prisma.user.findUnique({where:{id:userId},select:{isOwner:true}})
+  await prisma.lead.create({data:{formId,branchId,data:lead as object,assignedToId:creator?.isOwner ? null : userId,leadEvents:{create:{type:"CREATED",userId}}}})
   return 'Lead created'
 }
 

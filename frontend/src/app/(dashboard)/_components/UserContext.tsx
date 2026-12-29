@@ -9,6 +9,7 @@ export type Me = {
   email: string;
   isOwner: boolean;
   status: string;
+  branch?: { id: string; name: string } | null; // empty for the owner and head office, who sit above branches
   role: { id: string; name: string; permissions: string[] };
 };
 

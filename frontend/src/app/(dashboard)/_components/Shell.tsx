@@ -8,7 +8,7 @@ import { api, BRANCH_KEY, clearSession } from "../../_lib/api";
 import { BranchContext, type Branch } from "./BranchContext";
 import styles from "./app.module.css";
 import { can, UserContext, type Me } from "./UserContext";
-import { BranchIcon, BrandMark, ChatIcon, HomeIcon, LeadsIcon, MenuIcon, PlusIcon, SettingsIcon, SignOutIcon } from "./icons";
+import { BranchIcon, BrandMark, ChatIcon, HomeIcon, LeadsIcon, MenuIcon, PlusIcon, SettingsIcon, SignOutIcon, ProjectIcon } from "./icons";
 import { settingsLinks } from "../settings/links";
 
 type Form = { id: string; name: string; _count?: { leads: number } };
@@ -51,8 +51,8 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     setMenuOpen(false); // close the mobile menu after navigating
   }, [pathname]);
 
-  // Owner, or a role with "branches.view" (e.g. the owner's PA): they pick a branch first, then work inside it.
-  const seesAllBranches = can(user, "branches.view");
+  // Owner, or a role with "branches.management" (e.g. the owner's PA): they pick a branch first, then work inside it.
+  const seesAllBranches = can(user, "branches.management");
   const [branchReload, setBranchReload] = useState(0);
   useEffect(() => {
     if (!seesAllBranches) return;
@@ -82,7 +82,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const atCompany = seesAllBranches && !branch;
   // Forms and their fields are company-wide; only Home and a form's leads belong to one branch.
   const formLeads = pathname.match(/^\/leads\/(?!new$)([^/]+)$/)?.[1]; // the form id on /leads/<formId>
-  const isBranchPage = pathname === "/home" || !!formLeads;
+  const isBranchPage = pathname === "/home" || pathname === "/projects" || !!formLeads;
   useEffect(() => {
     if (!atCompany || !branchReady || !isBranchPage) return;
     // a company with a single branch never has to choose
@@ -157,6 +157,13 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           </div>
         )}
 
+        {/* Managers and staff: the branch they work in (they can't leave it) */}
+        {!seesAllBranches && user?.branch && (
+          <div className={styles.inBranch}>
+            <p className={styles.branchName}>{user.branch.name}</p>
+          </div>
+        )}
+
         <nav aria-label="Main">
           <p className={styles.navLabel}>{atCompany ? "Company" : "Workspace"}</p>
           <div className={styles.nav}>
@@ -176,6 +183,13 @@ export default function Shell({ children }: { children: React.ReactNode }) {
               <Link href="/whatsapp" className={navClass("/whatsapp")} aria-current={isActive("/whatsapp") ? "page" : undefined}>
                 <ChatIcon className={styles.navIcon} />
                 <span className={styles.navText}>WhatsApp</span>
+              </Link>
+            )}
+            {/* Projects belong to a branch, so the link only shows inside one */}
+            {!atCompany && (can(user, "projects.view.own") || can(user, "projects.view.all") || can(user, "branches.management")) && (
+              <Link href="/projects" className={navClass("/projects")} aria-current={isActive("/projects") ? "page" : undefined}>
+                <ProjectIcon className={styles.navIcon} />
+                <span className={styles.navText}>Projects</span>
               </Link>
             )}
             {canSeeForms && (

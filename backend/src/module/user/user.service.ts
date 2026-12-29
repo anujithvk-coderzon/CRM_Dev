@@ -31,8 +31,10 @@ export async function inviteUserService(id:string,data:InviteData,myBranchId?:st
   if(!inviter) throw new NotFoundError("User not found")
   const mine=inviter.role.permissions
   if(!mine.includes("*") && role.permissions.some((key)=>!mine.includes(key))) throw new ForbiddenError("You can only invite people into a role within your own permissions")
-  const canPickBranch=mine.includes("*") || mine.includes("branches.view")
+  const canPickBranch=mine.includes("*") || mine.includes("branches.management")
   const branchId=(canPickBranch && data.branchId) || myBranchId || null
+  // a person without a branch is only allowed for a head-office role (one that sees every branch)
+  if(!branchId && !role.permissions.includes("branches.management")) throw new BadRequestError("Open a branch first, then invite this person")
   if(branchId && !await prisma.branch.findUnique({where:{id:branchId},select:{id:true}})) throw new BadRequestError("Pick a valid branch")
   const user=await prisma.user.create({data:{name:data.email.split("@")[0]!,email:data.email,roleId:role.id,status:"INVITED",branchId},select:userFields})
   const {token,tokenHash}=inviteTokenGeneration()

@@ -36,6 +36,8 @@ export async function rolesService(branchId?:string){
 
 export async function createRoleService(id:string,data:RoleInput) {
    const mine=await myPermissions(id)
+   // roles are shared by every branch, so a branch manager can't change them
+   if(!mine.includes("*") && !mine.includes("branches.management")) throw new ForbiddenError("Roles are shared by every branch. Only the owner or head office can change them.")
    if(!mine.includes("*")){
       const notAllowed=data.permissions.filter((key)=>!mine.includes(key))
       if(notAllowed.length>0) throw new ForbiddenError("You can only give permissions you have yourself")
@@ -53,6 +55,7 @@ async function changeableRole(id:string,roleId:string){
   if(!role) throw new NotFoundError("Role not found")
   if(role.name==="Owner") throw new ForbiddenError("The Owner role can't be changed")
   const mine=me.role.permissions
+  if(!mine.includes("*") && !mine.includes("branches.management")) throw new ForbiddenError("Roles are shared by every branch. Only the owner or head office can change them.")
   if(!mine.includes("*")){
     if(me.roleId===roleId) throw new ForbiddenError("You can't change your own role")
     if(role.permissions.some((key)=>!mine.includes(key))) throw new ForbiddenError("This role is above your permissions")

@@ -15,9 +15,10 @@ export const roleSchema = z.object({
     .optional()
     .transform((value) => value || null), // empty or missing → null (clears it when editing)
   permissions: z
-    .array(z.string().refine((key) => ALL_PERMISSIONS.includes(key), "Unknown permission"))
-    .min(1, "Pick at least one permission")
-    .transform((keys) => [...new Set(keys)]), 
+    .array(z.string())
+    // unknown keys are dropped, not refused: old roles may still hold permissions that were removed from the list
+    .transform((keys) => [...new Set(keys)].filter((key) => ALL_PERMISSIONS.includes(key)))
+    .refine((keys) => keys.length > 0, "Pick at least one permission"),
 });
 
 export type RoleInput = z.infer<typeof roleSchema>;

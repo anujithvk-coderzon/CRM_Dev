@@ -35,7 +35,7 @@ import styles from "./roles.module.css";
 type Errors = { name?: string; permissions?: string };
 
 const LEVEL_TEXT: Record<Level, string> = { none: "No access", view: "View", edit: "Edit", full: "Full" };
-const RANGE_TEXT: Record<Range, string> = { none: "None", own: "Own", all: "All" };
+const RANGE_TEXT: Record<Range, string> = { none: "None", own: "Own", all: "Branch" };
 const RANGE_HINT: Record<Range, string> = { none: "Not allowed", own: "Only records assigned to them", all: "Every record" };
 
 // No roleId = create a new role. With roleId = edit that role.

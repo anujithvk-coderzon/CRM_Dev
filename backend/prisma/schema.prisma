@@ -8,27 +8,86 @@ datasource db {
   provider = "postgresql"
 }
 
-enum UserStatus{
+// ──────────────────────────────────────────────────────────────────────
+// People: branches, roles and users
+// ──────────────────────────────────────────────────────────────────────
+
+model Branch {
+  id        String    @id @default(uuid())
+  name      String    @unique
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  users     User[]
+  leads     Lead[]
+  projects  Project[]
+
+  @@map("branches")
+}
+
+model Role {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  description String?
+  permissions String[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  users       User[]
+
+  @@map("roles")
+}
+
+enum UserStatus {
   ACTIVE
   INVITED
   BLOCKED
 }
 
-enum LeadStatus {
-   NEW
-   CONTACTED
-   QUALIFIED
-   WON
-   LOST
+model User {
+  id                String            @id @default(uuid())
+  name              String
+  email             String            @unique
+  password          String?
+  lastLoginAt       DateTime?
+  accessExpiresAt   DateTime?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  status            UserStatus        @default(INVITED)
+  isOwner           Boolean           @default(false)
+  roleId            String
+  role              Role              @relation(fields: [roleId], references: [id])
+  leads             Lead[]
+  activities        Activity[]        @relation("ActivityAssignee")
+  createdActivities Activity[]        @relation("ActivityCreator")
+  leadEvents        LeadEvent[]
+  imports           Import[]
+  whatsappMessages  WhatsAppMessage[]
+  branchId          String?
+  branch            Branch?           @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  project           Project[]
+  projectMembers    ProjectMember[]
+  taskAssigned      Task[]
+
+  @@index([isOwner])
+  @@index([branchId])
+  @@map("users")
 }
 
-enum ImportStatus {
-  QUEUED
-  RUNNING
-  DONE
-  FAILED
-}
+// ──────────────────────────────────────────────────────────────────────
+// Lead forms: a form and its fields
+// ──────────────────────────────────────────────────────────────────────
 
+model Form {
+  id          String      @id @default(uuid())
+  name        String
+  description String?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  fields      FormField[]
+  leads       Lead[]
+  imports     Import[]
+
+  @@map("forms")
+}
 
 enum FieldType {
   TEXT
@@ -41,10 +100,89 @@ enum FieldType {
   CHECKBOX
 }
 
+model FormField {
+  id          String    @id @default(uuid())
+  formId      String
+  label       String
+  key         String
+  type        FieldType
+  required    Boolean   @default(false)
+  options     String[]
+  placeholder String?
+  order       Int       @default(0)
+  form        Form      @relation(fields: [formId], references: [id], onDelete: Cascade)
+
+  @@unique([formId, key])
+  @@map("form_fields")
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// Leads: the lead, its tags, follow-ups, history and imports
+// ──────────────────────────────────────────────────────────────────────
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  WON
+  LOST
+}
+
+model Lead {
+  id           String      @id @default(uuid())
+  formId       String
+  data         Json
+  status       LeadStatus  @default(NEW)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  assignedToId String?
+  assignedTo   User?       @relation(fields: [assignedToId], references: [id])
+  form         Form        @relation(fields: [formId], references: [id])
+  activities   Activity[]
+  tags         Tag[]
+  leadEvents   LeadEvent[]
+  branchId     String?
+  branch       Branch?     @relation(fields: [branchId], references: [id], onDelete: SetNull)
+
+  @@index([formId])
+  @@index([assignedToId])
+  @@index([branchId])
+  @@map("leads")
+}
+
+model Tag {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  color     String   @default("gray")
+  createdAt DateTime @default(now())
+  leads     Lead[]
+
+  @@map("tags")
+}
+
 enum ActivityType {
   CALL
   MEETING
   TASK
+}
+
+model Activity {
+  id           String       @id @default(uuid())
+  type         ActivityType @default(CALL)
+  note         String?
+  dueAt        DateTime
+  doneAt       DateTime?
+  leadId       String
+  lead         Lead         @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  assignedToId String
+  assignedTo   User         @relation("ActivityAssignee", fields: [assignedToId], references: [id])
+  createdById  String
+  createdBy    User         @relation("ActivityCreator", fields: [createdById], references: [id])
+  createdAt    DateTime     @default(now())
+
+  @@index([assignedToId, doneAt, dueAt])
+  @@index([leadId, doneAt])
+  @@map("activities")
 }
 
 enum LeadEventType {
@@ -60,131 +198,6 @@ enum LeadEventType {
   BRANCH_CHANGED
 }
 
-model User {
-  id                String     @id @default(uuid())
-  name              String
-  email             String     @unique
-  password          String?
-  lastLoginAt       DateTime?
-  accessExpiresAt   DateTime?
-  createdAt         DateTime   @default(now())
-  updatedAt         DateTime   @updatedAt
-  status            UserStatus @default(INVITED)
-  isOwner           Boolean    @default(false)
-  roleId            String
-  role              Role       @relation(fields: [roleId],references: [id])
-  leads             Lead[]
-  activities        Activity[] @relation("ActivityAssignee")
-  createdActivities Activity[] @relation("ActivityCreator")
-  leadEvents        LeadEvent[]
-  imports           Import[]
-  whatsappMessages  WhatsAppMessage[]
-  branchId          String?
-  branch            Branch?    @relation(fields: [branchId], references: [id], onDelete: SetNull)
-  @@index([isOwner])
-  @@index([branchId])
-  @@map("users")
-}
-
-model Branch {
-  id        String   @id @default(uuid())
-  name      String   @unique
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  users     User[]
-  leads     Lead[]
-  @@map("branches")
-}
-
-model Role{
-  id String @id @default(uuid())
-  name String @unique
-  description String?
-  permissions String[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  users User[]
-  @@map("roles")
-}
-
-
-
-
-model Form {
-  id          String      @id @default(uuid())
-  name        String
-  description String?
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
-  fields      FormField[]
-  leads       Lead[]
-  imports     Import[]
-  @@map("forms")
-}
-
-model FormField {
-  id          String    @id @default(uuid())
-  formId      String
-  label       String 
-  key         String 
-  type        FieldType
-  required    Boolean   @default(false)
-  options     String[] 
-  placeholder String?
-  order       Int       @default(0)
-  form Form @relation(fields: [formId], references: [id], onDelete: Cascade)
-  @@unique([formId, key])
-  @@map("form_fields")
-}
-
-model Tag {
-  id        String   @id @default(uuid())
-  name      String   @unique
-  color     String   @default("gray")
-  createdAt DateTime @default(now())
-  leads     Lead[]
-  @@map("tags")
-}
-
-model Lead {
-  id        String   @id @default(uuid())
-  formId    String
-  data      Json
-  status    LeadStatus @default(NEW)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  assignedToId String?
-  assignedTo   User?   @relation(fields: [assignedToId], references: [id])
-  form Form @relation(fields: [formId], references: [id])
-  activities   Activity[]
-  tags         Tag[]
-  leadEvents   LeadEvent[]
-  branchId     String?
-  branch       Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
-  @@index([formId])
-  @@index([assignedToId])
-  @@index([branchId])
-  @@map("leads")
-}
-
-model Activity {
-  id           String       @id @default(uuid())
-  type         ActivityType @default(CALL)
-  note         String?
-  dueAt        DateTime                       
-  doneAt       DateTime?                      
-  leadId       String
-  lead         Lead         @relation(fields: [leadId], references: [id], onDelete: Cascade)
-  assignedToId String
-  assignedTo   User         @relation("ActivityAssignee", fields: [assignedToId], references: [id])
-  createdById  String
-  createdBy    User         @relation("ActivityCreator", fields: [createdById], references: [id])
-  createdAt    DateTime     @default(now())
-  @@index([assignedToId, doneAt, dueAt])
-  @@index([leadId, doneAt])
-  @@map("activities")
-}
-
 model LeadEvent {
   id        String        @id @default(uuid())
   type      LeadEventType
@@ -197,6 +210,13 @@ model LeadEvent {
 
   @@index([leadId, createdAt])
   @@map("lead_events")
+}
+
+enum ImportStatus {
+  QUEUED
+  RUNNING
+  DONE
+  FAILED
 }
 
 model Import {
@@ -216,14 +236,80 @@ model Import {
   @@index([formId, createdAt])
   @@map("imports")
 }
+
+// ──────────────────────────────────────────────────────────────────────
+// Projects: a project, its members and its tasks
+// ──────────────────────────────────────────────────────────────────────
+
+enum ProjectStatus {
+  PLANNED
+  ACTIVE
+  ON_HOLD
+  COMPLETED
+  CANCELLED
+}
+
+model Project {
+  id          String          @id @default(uuid())
+  name        String
+  description String?
+  status      ProjectStatus   @default(PLANNED)
+  startDate   DateTime?
+  dueDate     DateTime?
+  branchId    String
+  branch      Branch          @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  managerId   String?
+  manager     User?           @relation(fields: [managerId], references: [id], onDelete: SetNull)
+  members     ProjectMember[]
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  tasks       Task[]
+
+  @@index([branchId])
+  @@map("projects")
+}
+
+model ProjectMember {
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, userId])
+  @@map("project_members")
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  DONE
+}
+
+model Task {
+  id           String     @id @default(uuid())
+  title        String
+  description  String?
+  status       TaskStatus @default(TODO)
+  dueDate      DateTime?
+  projectId    String
+  project      Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  assignedToId String?
+  assignedTo   User?      @relation(fields: [assignedToId], references: [id], onDelete: SetNull)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@index([projectId])
+  @@index([assignedToId])
+  @@map("tasks")
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// WhatsApp: a chat with one customer and its messages
+// ──────────────────────────────────────────────────────────────────────
+
 enum ConversationStatus {
   OPEN
   CLOSED
-}
-
-enum MessageSender {
-  CUSTOMER
-  USER
 }
 
 model WhatsAppConversation {
@@ -235,7 +321,13 @@ model WhatsAppConversation {
   createdAt     DateTime           @default(now())
   updatedAt     DateTime           @updatedAt
   messages      WhatsAppMessage[]
+
   @@map("whatsapp_conversations")
+}
+
+enum MessageSender {
+  CUSTOMER
+  USER
 }
 
 model WhatsAppMessage {
@@ -250,6 +342,7 @@ model WhatsAppMessage {
   userId         String?
   user           User?                @relation(fields: [userId], references: [id], onDelete: SetNull)
   createdAt      DateTime             @default(now())
+
   @@index([conversationId, createdAt])
   @@map("whatsapp_messages")
 }

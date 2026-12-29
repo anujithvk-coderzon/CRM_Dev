@@ -88,6 +88,14 @@ export function BranchIcon({ className }: P) {
   );
 }
 
+export function ProjectIcon({ className }: P) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" aria-hidden="true" {...base}>
+      <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM8 13h8" />
+    </svg>
+  );
+}
+
 export function SettingsIcon({ className }: P) {
   return (
     <svg className={className} viewBox="0 0 24 24" aria-hidden="true" {...base}>

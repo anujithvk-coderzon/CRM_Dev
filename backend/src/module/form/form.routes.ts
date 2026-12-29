@@ -13,7 +13,6 @@ router.post('/',requireAuth,requirePermission('forms.create'),createForm)
 router.get('/:id',requireAuth,requirePermission('forms.view','leads.view.own','leads.view.all'),form)
 router.post('/:id/fields',requireAuth,requirePermission('forms.edit'),addField)
 router.delete('/:id/fields/:fieldId',requireAuth,requirePermission('forms.edit'),deleteField)
-// a form's leads: listing and adding need the form, everything else is under /api/leads/:leadId
 router.get('/:id/leads',requireAuth,branchScope,requirePermission('leads.view.own','leads.view.all'),leads)
 router.post('/:id/leads',requireAuth,branchScope,requirePermission('leads.create'),createLead)
 router.post('/:id/imports',requireAuth,branchScope,requirePermission('leads.import'),upload,importCsv)

@@ -33,7 +33,7 @@ export async function registerService({ name, email, password }: RegisterInput) 
 }
 
 export async function meService(id:string){
-  const user=await prisma.user.findUnique({where:{id},select:{id:true,name:true,status:true,email:true,isOwner:true,role:{select:{id:true,name:true,permissions:true}}}})
+  const user=await prisma.user.findUnique({where:{id},select:{id:true,name:true,status:true,email:true,isOwner:true,branch:{select:{id:true,name:true}},role:{select:{id:true,name:true,permissions:true}}}})
   if(!user || user.status !=='ACTIVE') throw new UnauthorizedError("Please login")
   return user  
 }

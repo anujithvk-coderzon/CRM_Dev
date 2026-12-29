@@ -151,7 +151,7 @@ const joinWords = (words: string[]) =>
 export function describe(selected: string[], m: PermissionModule) {
   const level = levelOf(selected, m);
   const noun = m.label.toLowerCase();
-  const whose = hasScope(m) ? (scopeOf(selected, m) === "own" ? `their own ${noun}` : `all ${noun}`) : noun;
+  const whose = hasScope(m) ? (scopeOf(selected, m) === "own" ? `their own ${noun}` : `all ${noun} in their branch`) : noun;
 
   if (level === "none") return `No access to ${noun}.`;
   if (level === "view") return `Can see ${whose}.`;
