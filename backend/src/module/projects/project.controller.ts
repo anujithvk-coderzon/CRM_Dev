@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { createProjectService, deleteProjectService, getProjectsService, projectPeopleService, updateProjectService } from "./project.service";
+import { addProjectMemberService, removeProjectMemberService, createProjectService, deleteProjectService, getProjectService, getProjectsService, projectPeopleService, updateProjectService } from "./project.service";
 import { projectSchema } from "./project.validation";
 import { BadRequestError } from "../../utils/AppError";
 
@@ -35,4 +35,20 @@ export async function updateProject(req:Request,res:Response){
 export async function deleteProject(req:Request,res:Response){
     await deleteProjectService(req.params.projectId as string,req.branchId)
     return res.status(200).json({message:"Project deleted"})
+}
+
+export async function getProject(req:Request,res:Response){
+    const project=await getProjectService(req.id!,req.params.projectId as string,req.branchId)
+    return res.status(200).json({message:"Success",project})
+}
+
+export async function addProjectMember(req:Request,res:Response){
+    const response=await addProjectMemberService(req.params.projectId as string,req.params.userId as string,req.branchId)
+    return res.status(201).json({message:response})
+}
+
+
+export async function removeProjectMember(req:Request,res:Response){
+    const response=await removeProjectMemberService(req.params.projectId as string,req.params.userId as string,req.branchId)
+    return res.status(200).json({message:response})
 }

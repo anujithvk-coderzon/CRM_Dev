@@ -1,11 +1,13 @@
 "use client";
 
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { api, errorMessage } from "../../_lib/api";
 import { RequirePermission } from "../_components/Can";
 import { PlusIcon } from "../_components/icons";
-import { can, useUser } from "../_components/UserContext";
+import { PROJECT_ACCESS, can, useUser } from "../_components/UserContext";
 import app from "../_components/app.module.css";
 import roles from "../settings/roles/_components/roles.module.css";
 import users from "../settings/users/_components/users.module.css";
@@ -18,7 +20,7 @@ const isOverdue = (p: Project) => !!p.dueDate && p.status !== "COMPLETED" && p.s
 
 export default function ProjectsPage() {
   return (
-    <RequirePermission permission={["projects.view.own", "projects.view.all", "branches.management"]}>
+    <RequirePermission permission={PROJECT_ACCESS}>
       <ProjectsView />
     </RequirePermission>
   );
@@ -32,6 +34,7 @@ function ProjectsView() {
   const [confirmId, setConfirmId] = useState<string | null>(null); // row waiting for "Yes, delete"
   const [deleting, setDeleting] = useState(false);
   const me = useUser();
+  const router = useRouter();
   // the same rule as the backend route: head office or a role that creates projects
   const canCreate = can(me, "projects.create") || can(me, "branches.management");
 
@@ -121,9 +124,12 @@ function ProjectsView() {
             </thead>
             <tbody>
               {projects.map((p) => (
-                <tr key={p.id}>
+                // the whole row opens the project; the name stays a real link for the keyboard
+                <tr key={p.id} className={app.rowLink} onClick={() => router.push(`/projects/${p.id}`)}>
                   <td>
-                    <strong>{p.name}</strong>
+                    <Link href={`/projects/${p.id}`} className={styles.nameLink}>
+                      {p.name}
+                    </Link>
                     {p.description && <p className={styles.description}>{p.description}</p>}
                   </td>
                   <td className={p.manager ? undefined : app.muted}>{p.manager?.name ?? "No manager"}</td>
@@ -137,7 +143,8 @@ function ProjectsView() {
                     {p.dueDate ? shortDate(p.dueDate) : "Not set"}
                     {isOverdue(p) && <span className={styles.overdue}>Overdue</span>}
                   </td>
-                  <td>
+                  {/* clicks on Edit and Delete must not open the project */}
+                  <td onClick={(e) => e.stopPropagation()} className={styles.actionsCell}>
                     <div className={roles.rowActions}>
                       {confirmId === p.id ? (
                         <>
@@ -163,6 +170,11 @@ function ProjectsView() {
                           )}
                         </>
                       )}
+                      <Link href={`/projects/${p.id}`} className={styles.chevron} aria-label={`Open ${p.name}`} tabIndex={-1}>
+                        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                          <path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      </Link>
                     </div>
                   </td>
                 </tr>

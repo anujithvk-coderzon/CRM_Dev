@@ -23,6 +23,11 @@ export function useUser() {
 
 // Same rule as the backend's can(): "*" means every permission.
 // Only for showing/hiding buttons. The backend still does the real check.
+// Any project permission opens Projects (the backend routes use the same list).
+// any task permission lets you see a project's tasks, like the backend route
+export const TASK_ACCESS = ["tasks.view.own", "tasks.view.all", "tasks.create", "tasks.edit.own", "tasks.edit.all", "tasks.delete", "tasks.assign", "branches.management"];
+export const PROJECT_ACCESS = ["projects.view.own", "projects.view.all", "projects.create", "projects.edit.own", "projects.edit.all", "projects.delete", "projects.members", "branches.management"];
+
 export function can(user: Me | null, key: string) {
   if (!user) return false;
   return user.role.permissions.includes("*") || user.role.permissions.includes(key);

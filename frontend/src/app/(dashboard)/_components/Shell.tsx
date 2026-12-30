@@ -7,7 +7,7 @@ import toast from "react-hot-toast";
 import { api, BRANCH_KEY, clearSession } from "../../_lib/api";
 import { BranchContext, type Branch } from "./BranchContext";
 import styles from "./app.module.css";
-import { can, UserContext, type Me } from "./UserContext";
+import { can, PROJECT_ACCESS, UserContext, type Me } from "./UserContext";
 import { BranchIcon, BrandMark, ChatIcon, HomeIcon, LeadsIcon, MenuIcon, PlusIcon, SettingsIcon, SignOutIcon, ProjectIcon } from "./icons";
 import { settingsLinks } from "../settings/links";
 
@@ -82,7 +82,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const atCompany = seesAllBranches && !branch;
   // Forms and their fields are company-wide; only Home and a form's leads belong to one branch.
   const formLeads = pathname.match(/^\/leads\/(?!new$)([^/]+)$/)?.[1]; // the form id on /leads/<formId>
-  const isBranchPage = pathname === "/home" || pathname === "/projects" || !!formLeads;
+  const isBranchPage = pathname === "/home" || pathname.startsWith("/projects") || !!formLeads;
   useEffect(() => {
     if (!atCompany || !branchReady || !isBranchPage) return;
     // a company with a single branch never has to choose
@@ -186,8 +186,8 @@ export default function Shell({ children }: { children: React.ReactNode }) {
               </Link>
             )}
             {/* Projects belong to a branch, so the link only shows inside one */}
-            {!atCompany && (can(user, "projects.view.own") || can(user, "projects.view.all") || can(user, "branches.management")) && (
-              <Link href="/projects" className={navClass("/projects")} aria-current={isActive("/projects") ? "page" : undefined}>
+            {!atCompany && PROJECT_ACCESS.some((key) => can(user, key)) && (
+              <Link href="/projects" className={navClass("/projects", pathname.startsWith("/projects/") ? styles.navActive : "")} aria-current={isActive("/projects") ? "page" : undefined}>
                 <ProjectIcon className={styles.navIcon} />
                 <span className={styles.navText}>Projects</span>
               </Link>
