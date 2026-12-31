@@ -554,7 +554,7 @@
 }
 .soon {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: 0.7rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--signal);
@@ -568,6 +568,7 @@
   overflow-x: auto;
   /* keeps hidden screen-reader labels inside the scroll box, so the page itself never scrolls sideways */
   position: relative;
+  container-type: inline-size; /* tables switch to cards by their own width, not the screen's */
 }
 .table {
   width: 100%;
@@ -744,6 +745,7 @@
 .check {
   display: flex;
   align-items: center;
+  min-height: 32px; /* the whole label is the tap target */
   gap: 0.55rem;
   font-size: var(--step--1);
   cursor: pointer;
@@ -796,6 +798,7 @@
 @media (max-width: 860px) {
   .shell {
     grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr; /* the top bar keeps its own height; on a short page it used to stretch */
   }
   .topbar {
     position: sticky;
@@ -931,4 +934,71 @@
   line-height: 1.25;
   color: var(--field-ink);
   overflow-wrap: anywhere;
+}
+
+/* a taller invisible hit area, so the small text is easy to tap */
+.sectionLink {
+  position: relative;
+  z-index: 1; /* its hit area sits above the list that follows */
+}
+.sectionLink::after {
+  content: "";
+  position: absolute;
+  inset: -0.6rem -0.4rem;
+}
+
+/* Phones: a table marked .cards shows each row as a card instead of scrolling sideways.
+   The first cell is the card's title, the last holds its actions, cells in between show their data-label. */
+@container (max-width: 780px) {
+  .cards thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .cards tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.1rem;
+    padding: 0.95rem 1rem;
+    border-bottom: 1px solid color-mix(in oklch, var(--line) 60%, transparent);
+  }
+  .cards tbody tr:last-child {
+    border-bottom: 0;
+  }
+  .cards tbody td {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    font-size: 0.84rem;
+    text-align: left;
+  }
+  .cards tbody td:first-child,
+  .cards tbody td:last-child {
+    flex-basis: 100%;
+  }
+  .cards tbody td:empty {
+    display: none;
+  }
+  .cards tbody td[data-label]::before {
+    content: attr(data-label);
+    margin-right: 0.4rem;
+    color: var(--ink-muted);
+    font-size: 0.74rem;
+  }
+  .cards tbody td:last-child > div {
+    justify-content: flex-start;
+    max-width: none;
+    margin-left: 0;
+    white-space: normal;
+  }
+  /* the "Delete …?" question reads from the left, on its own line above its buttons */
+  .cards tbody td:last-child > div > span,
+  .cards tbody td:last-child > div > label {
+    flex-basis: 100%;
+    max-width: none;
+    text-align: left;
+  }
 }

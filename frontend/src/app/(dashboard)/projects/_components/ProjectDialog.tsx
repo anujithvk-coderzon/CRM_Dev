@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import toast from "react-hot-toast";
 import { raiseToasts } from "../../../_components/AppToaster";
 import { api, errorMessage } from "../../../_lib/api";
+import { can, useUser } from "../../_components/UserContext";
 import app from "../../_components/app.module.css";
 import dialog from "../../settings/users/_components/users.module.css";
 import styles from "../projects.module.css";
@@ -17,6 +18,8 @@ export type Project = {
   startDate: string | null;
   dueDate: string | null;
   manager: { id: string; name: string } | null;
+  tasks?: { status: string; dueDate: string | null }[]; // only the list sends these: the tasks this person can see
+  _count?: { tasks: number }; // every task of the project, for the delete question
 };
 export const STATUS: Record<Status, string> = { PLANNED: "Planned", ACTIVE: "Active", ON_HOLD: "On hold", COMPLETED: "Completed", CANCELLED: "Cancelled" };
 
@@ -35,6 +38,9 @@ export default function ProjectDialog({ open, project, onClose, onSaved }: Props
   const [startDate, setStartDate] = useState("");
   const [dueDate, setDueDate] = useState("");
   const [managerId, setManagerId] = useState("");
+  const me = useUser();
+  // the same rule as the backend: an existing project's manager is changed only by edit-all, head office or the owner
+  const lockManager = !!project && !can(me, "projects.edit.all") && !can(me, "branches.management");
   const [status, setStatus] = useState<Status>("ACTIVE");
   const [people, setPeople] = useState<Person[] | null>(null);
   const [errors, setErrors] = useState<Errors>({});
@@ -163,7 +169,7 @@ export default function ProjectDialog({ open, project, onClose, onSaved }: Props
               <label htmlFor="project-manager" className={app.label}>
                 Project manager
               </label>
-              <select id="project-manager" className={app.select} value={managerId} onChange={(e) => setManagerId(e.target.value)} disabled={people === null} aria-describedby="project-manager-hint">
+              <select id="project-manager" className={app.select} value={managerId} onChange={(e) => setManagerId(e.target.value)} disabled={people === null || lockManager} aria-describedby="project-manager-hint">
                 <option value="">{people === null ? "Loading people…" : project ? "No manager" : "Me (the person creating it)"}</option>
                 {/* keep the current manager selectable even if they are no longer in the list */}
                 {project?.manager && !people?.some((p) => p.id === project.manager!.id) && <option value={project.manager.id}>{project.manager.name}</option>}
@@ -174,7 +180,7 @@ export default function ProjectDialog({ open, project, onClose, onSaved }: Props
                 ))}
               </select>
               <p id="project-manager-hint" className={app.hint}>
-                The person responsible for this project. Only active people of this branch are listed.
+                {lockManager ? "Only a branch manager can change who manages this project." : "The person responsible for this project. Only active people of this branch are listed."}
               </p>
             </div>
 

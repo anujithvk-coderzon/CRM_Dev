@@ -1,0 +1,813 @@
+/* One project. Signature idea: the health card compares time used with work done,
+   so "are we on track?" is answered at a glance. Everything else stays quiet. */
+.page {
+  --warn: oklch(60% 0.14 70);
+  --card-radius: calc(var(--radius) + 6px);
+}
+
+/* ---------- entrance: one soft rise, staggered; nothing moves for reduced motion ---------- */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.rise {
+  animation: rise 520ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rise,
+  .bar i {
+    animation: none !important;
+  }
+  .page * {
+    transition: none !important;
+  }
+}
+
+/* ---------- back + hero ---------- */
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: var(--space-s);
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+  text-decoration: none;
+  transition: color 140ms ease, gap 160ms var(--ease-out);
+}
+.back:hover {
+  gap: 0.55rem;
+  color: var(--ink);
+}
+.back:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.hero {
+  --tone: var(--ink-muted);
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-s) var(--space-m);
+  padding: var(--space-m) var(--space-m) var(--space-m) calc(var(--space-m) + 4px);
+  border: 1px solid var(--line);
+  border-radius: var(--card-radius);
+  background:
+    radial-gradient(120% 140% at 100% 0%, color-mix(in oklch, var(--tone) 7%, transparent), transparent 60%),
+    var(--bg-elev);
+  overflow: hidden;
+}
+/* the edge takes the project's status colour */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--tone);
+}
+.hero[data-status="ACTIVE"] {
+  --tone: var(--focus);
+}
+.hero[data-status="ON_HOLD"] {
+  --tone: var(--signal);
+}
+.hero[data-status="COMPLETED"] {
+  --tone: var(--ok);
+}
+.hero[data-status="CANCELLED"] {
+  --tone: var(--danger);
+}
+.heroText {
+  flex: 1 1 24rem;
+  min-width: 0;
+}
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+.title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.25rem);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.lead {
+  max-width: 68ch;
+  margin: 0.7rem 0 0;
+  color: color-mix(in oklch, var(--ink) 82%, var(--ink-muted));
+  font-size: var(--step-0);
+  line-height: 1.6;
+  white-space: pre-wrap; /* keep the line breaks they typed */
+}
+.lead[data-empty] {
+  color: var(--ink-muted);
+}
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: var(--space-s) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.fact {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 30px;
+  padding: 0 0.7rem 0 0.3rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--bg) 60%, var(--bg-elev));
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+.fact:not(:has(.dot)) {
+  padding-left: 0.7rem;
+}
+.fact b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* ---------- shared small parts ---------- */
+.status {
+  --tone: var(--ink-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.18rem 0.6rem;
+  border: 1px solid color-mix(in oklch, var(--tone) 35%, transparent);
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--tone) 9%, var(--bg-elev));
+  color: color-mix(in oklch, var(--tone) 75%, var(--ink));
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--tone);
+}
+.status[data-tone="focus"] {
+  --tone: var(--focus);
+}
+.status[data-tone="signal"] {
+  --tone: var(--signal);
+}
+.status[data-tone="ok"] {
+  --tone: var(--ok);
+}
+.status[data-tone="danger"] {
+  --tone: var(--danger);
+}
+.status[data-tone="warn"] {
+  --tone: var(--warn);
+}
+.dot {
+  display: grid;
+  place-items: center;
+  width: var(--size, 24px);
+  height: var(--size, 24px);
+  flex: none;
+  border-radius: 50%;
+  background: color-mix(in oklch, var(--ink) 9%, transparent);
+  color: var(--ink);
+  font-size: max(0.62rem, calc(var(--size, 24px) * 0.38)); /* initials stay readable in the smallest badge */
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.you {
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--signal) 14%, transparent);
+  color: color-mix(in oklch, var(--signal) 70%, var(--ink));
+  font-size: 0.7rem;
+  font-weight: 600;
+  vertical-align: 0.1em;
+}
+.eyebrow {
+  margin: 0;
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.card {
+  border: 1px solid var(--line);
+  border-radius: var(--card-radius);
+  background: var(--bg-elev);
+}
+.sectionHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+  min-height: 36px;
+  margin-bottom: 0.75rem;
+}
+.sectionTitle {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.count {
+  margin-left: 0.35rem;
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 400;
+}
+.small {
+  min-height: 36px;
+  padding: 0 0.85rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+/* row actions are quiet text until hovered, so the work itself leads */
+.quiet {
+  min-height: 34px;
+  padding: 0 0.55rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+.quiet:hover {
+  background: color-mix(in oklch, var(--ink) 6%, transparent);
+  color: var(--ink);
+}
+.quiet[data-danger]:hover {
+  background: color-mix(in oklch, var(--danger) 9%, transparent);
+  color: var(--danger);
+}
+.quiet:focus-visible,
+.chip:focus-visible,
+.check:focus-visible,
+.select:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.4rem;
+}
+.confirm > span {
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+}
+.solidDanger {
+  border: 0;
+  background: var(--danger);
+  color: var(--signal-ink);
+}
+.blank {
+  padding: var(--space-m);
+  border: 1px dashed var(--line);
+  border-radius: var(--card-radius);
+  text-align: left;
+}
+.blank strong {
+  display: block;
+  font-weight: 600;
+}
+.blank span {
+  display: block;
+  max-width: 46ch;
+  margin-top: 0.3rem;
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+  line-height: 1.55;
+}
+
+/* ---------- layout: the work on the left, the project's facts on the right ---------- */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 21.5rem;
+  align-items: start;
+  gap: var(--space-l);
+  margin-top: var(--space-m);
+}
+.layout[data-solo] {
+  grid-template-columns: minmax(0, 46rem);
+}
+.rail {
+  position: sticky;
+  top: var(--space-m);
+  display: grid;
+  gap: var(--space-m);
+  min-width: 0;
+}
+@media (max-width: 1180px) {
+  /* one column: health first, then the work, then the people */
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-m);
+  }
+  .rail {
+    display: contents;
+  }
+  .health {
+    order: -1;
+  }
+}
+
+/* ---------- health: time used against work done ---------- */
+.health {
+  padding: var(--space-m);
+}
+.healthTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+}
+.big {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin: var(--space-s) 0 0;
+}
+.big b {
+  font-family: var(--font-heading);
+  font-size: 2.6rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.big span {
+  color: var(--ink-muted);
+  font-size: 0.88rem;
+  line-height: 1.35;
+}
+.bars {
+  display: grid;
+  gap: 0.85rem;
+  margin: var(--space-s) 0 0;
+}
+.barHead {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-s);
+  margin-bottom: 0.4rem;
+  font-size: 0.8rem;
+}
+.barHead span:first-child {
+  color: var(--ink-muted);
+}
+.barHead span:last-child {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.barHead [data-tone="danger"] {
+  color: var(--danger);
+}
+.bar {
+  height: 6px;
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--ink) 9%, transparent);
+  overflow: hidden;
+}
+.bar i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--ink);
+  transform-origin: left;
+  animation: grow 800ms var(--ease-out) both;
+}
+.bar i[data-tone="ok"] {
+  background: var(--ok);
+}
+.bar i[data-tone="danger"] {
+  background: var(--danger);
+}
+.ends {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-s);
+  margin: 0.5rem 0 0;
+  color: var(--ink-muted);
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: var(--space-s) 0 0;
+}
+.tiles div {
+  padding: 0.6rem 0.7rem;
+  border-radius: var(--radius);
+  background: color-mix(in oklch, var(--bg) 70%, var(--bg-elev));
+}
+.tiles dt {
+  color: var(--ink-muted);
+  font-size: 0.72rem;
+}
+.tiles dd {
+  margin: 0.15rem 0 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.tiles dd[data-tone="danger"] {
+  color: var(--danger);
+}
+.tiles dd[data-tone="warn"] {
+  color: var(--warn);
+}
+
+/* ---------- tasks ---------- */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.7rem;
+}
+.chip {
+  min-height: 32px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: none;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+.chip span {
+  margin-left: 0.25rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.65;
+}
+.chip:hover {
+  border-color: var(--ink-muted);
+  color: var(--ink);
+}
+.chip[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--bg-elev);
+}
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+}
+.task {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  padding: 0.95rem var(--space-m);
+  border-top: 1px solid color-mix(in oklch, var(--line) 70%, transparent);
+  transition: background 140ms ease;
+}
+.task:first-child {
+  border-top: 0;
+}
+.task:hover {
+  background: color-mix(in oklch, var(--ink) 2.5%, transparent);
+}
+/* the round mark shows the status; people who may change it can tick it */
+.check {
+  --tone: var(--ink-muted);
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  margin-top: 0.05rem;
+  padding: 0;
+  border: 1.5px solid color-mix(in oklch, var(--tone) 60%, transparent);
+  border-radius: 50%;
+  background: none;
+  color: transparent;
+  transition: background 160ms ease, border-color 160ms ease, transform 160ms var(--ease-out);
+}
+button.check {
+  cursor: pointer;
+}
+/* a 44px touch target around the 22px mark */
+button.check::after {
+  content: "";
+  position: absolute;
+  inset: -11px;
+}
+button.check:hover {
+  border-color: var(--ok);
+  background: color-mix(in oklch, var(--ok) 12%, transparent);
+  color: var(--ok);
+}
+button.check:active {
+  transform: scale(0.9);
+}
+.check[data-status="IN_PROGRESS"] {
+  --tone: var(--focus);
+  background: conic-gradient(color-mix(in oklch, var(--focus) 35%, transparent) 50%, transparent 0);
+}
+.check[data-status="DONE"] {
+  border-color: var(--ok);
+  background: var(--ok);
+  color: var(--signal-ink);
+}
+.check:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+.taskMain {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.taskTitle {
+  font-size: 0.96rem;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.task[data-done] .taskTitle {
+  color: var(--ink-muted);
+  font-weight: 500;
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in oklch, var(--ink-muted) 50%, transparent);
+}
+.taskDesc {
+  margin-top: 0.15rem;
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.taskMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.9rem;
+  margin-top: 0.5rem;
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+}
+.taskMeta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.taskMeta [data-tone="ink"] {
+  color: var(--ink);
+}
+.taskMeta [data-tone="danger"] {
+  color: var(--danger);
+  font-weight: 600;
+}
+.taskMeta [data-tone="warn"] {
+  color: var(--warn);
+  font-weight: 600;
+}
+.taskMeta [data-flag]::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.taskSide {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.15rem;
+}
+.select {
+  --tone: var(--ink-muted);
+  min-height: 30px;
+  margin-right: 0.3rem;
+  padding: 0 0.5rem;
+  border: 1px solid color-mix(in oklch, var(--tone) 45%, transparent);
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--tone) 9%, var(--bg-elev));
+  color: color-mix(in oklch, var(--tone) 75%, var(--ink));
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.select[data-status="IN_PROGRESS"] {
+  --tone: var(--focus);
+}
+.select[data-status="DONE"] {
+  --tone: var(--ok);
+}
+.taskSide .status {
+  margin-right: 0.3rem;
+}
+@media (max-width: 560px) {
+  .task {
+    flex-wrap: wrap;
+    padding: 0.9rem var(--space-s);
+  }
+  .taskMain {
+    flex-basis: calc(100% - 22px - 0.85rem - 24px - 0.85rem);
+  }
+  .taskSide {
+    flex-basis: 100%;
+    justify-content: flex-start;
+    padding-left: calc(22px + 0.85rem);
+  }
+}
+
+/* ---------- people ---------- */
+.person {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.7rem var(--space-s);
+  border-top: 1px solid color-mix(in oklch, var(--line) 70%, transparent);
+}
+.person:first-child {
+  border-top: 0;
+}
+.who {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.3;
+}
+.who strong {
+  font-size: 0.92rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.who span {
+  color: var(--ink-muted);
+  font-size: 0.79rem;
+}
+.lead2 {
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg-elev);
+  font-size: 0.7rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.person .confirm {
+  flex-basis: 100%;
+  justify-content: flex-start;
+  padding-left: calc(34px + 0.7rem);
+}
+.addMember {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+  padding: var(--space-s);
+}
+.addRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.addRow select {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+/* the task title is the way into the task panel */
+.taskOpen {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.taskOpen:hover .taskTitle {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.taskOpen:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* the whole task row opens the task; the arrow says so */
+.task {
+  cursor: pointer;
+}
+.task:hover {
+  background: color-mix(in oklch, var(--ink) 3%, transparent);
+}
+.taskSide {
+  cursor: default;
+}
+.chev {
+  display: grid;
+  place-items: center;
+  align-self: center;
+  flex: none;
+  order: 1; /* after the status and actions on a wide screen */
+  width: 24px;
+  height: 24px;
+  color: var(--ink-muted);
+  transition: transform 160ms var(--ease-out), color 160ms ease;
+}
+.task:hover .chev {
+  color: var(--ink);
+  transform: translateX(3px);
+}
+@media (max-width: 560px) {
+  .chev {
+    order: 0; /* beside the title; the actions wrap underneath */
+    align-self: flex-start;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chev {
+    transition: none;
+  }
+  .task:hover .chev {
+    transform: none;
+  }
+}
+
+/* a taller invisible hit area, so the small text is easy to tap */
+.back {
+  position: relative;
+}
+.back::after {
+  content: "";
+  position: absolute;
+  inset: -0.6rem -0.4rem;
+}
+
+/* narrow phones: the three counts become rows, so "Unassigned" never spills out of its tile */
+@media (max-width: 420px) {
+  .tiles {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+  }
+  .tiles div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .tiles dt {
+    font-size: 0.8rem;
+  }
+  .tiles dd {
+    margin: 0;
+  }
+}
+/* a long email wraps inside its row, and the "Project manager" tag drops below instead of covering it */
+.who {
+  flex: 1 1 7.5rem;
+}
+.who span {
+  overflow-wrap: anywhere;
+}

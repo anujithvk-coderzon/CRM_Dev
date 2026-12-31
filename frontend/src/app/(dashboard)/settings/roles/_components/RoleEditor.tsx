@@ -36,7 +36,7 @@ type Errors = { name?: string; permissions?: string };
 
 const LEVEL_TEXT: Record<Level, string> = { none: "No access", view: "View", edit: "Edit", full: "Full" };
 const RANGE_TEXT: Record<Range, string> = { none: "None", own: "Own", all: "Branch" };
-const RANGE_HINT: Record<Range, string> = { none: "Not allowed", own: "Only records assigned to them", all: "Every record" };
+const RANGE_HINT: Record<Range, string> = { none: "Not allowed", own: "Only records assigned to them", all: "Every record in their branch" };
 
 // No roleId = create a new role. With roleId = edit that role.
 export default function RoleEditor({ roleId }: { roleId?: string }) {
@@ -362,7 +362,7 @@ function AreaPanel({ uid, module, selected, onChange, prev, next, onGo, submitTe
         {pairRows(module).length > 0 && (
           <div className={styles.pairs}>
             <p className={styles.tierTitle}>
-              Records <span className={styles.tierHint}>Own = assigned to them · All = everyone’s</span>
+              Records <span className={styles.tierHint}>Own = assigned to them · Branch = everyone’s in their branch</span>
             </p>
             {pairRows(module).map((row) => (
               <div key={row.ownKey} className={styles.pairRow} role="radiogroup" aria-label={row.label}>

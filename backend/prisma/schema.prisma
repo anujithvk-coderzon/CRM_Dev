@@ -66,6 +66,8 @@ model User {
   project           Project[]
   projectMembers    ProjectMember[]
   taskAssigned      Task[]
+  taskComments      TaskComment[]
+  taskActivity      TaskActivity[]
 
   @@index([isOwner])
   @@index([branchId])
@@ -285,11 +287,18 @@ enum TaskStatus {
   DONE
 }
 
+enum TaskPriority {
+  LOW
+  NORMAL
+  HIGH
+}
+
 model Task {
   id           String     @id @default(uuid())
   title        String
   description  String?
   status       TaskStatus @default(TODO)
+  priority     TaskPriority @default(NORMAL)
   dueDate      DateTime?
   projectId    String
   project      Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
@@ -297,11 +306,42 @@ model Task {
   assignedTo   User?      @relation(fields: [assignedToId], references: [id], onDelete: SetNull)
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
+  comments     TaskComment[]
+  activity     TaskActivity[]
 
   @@index([projectId])
   @@index([assignedToId])
   @@map("tasks")
 }
+
+// what people say about a task
+model TaskComment {
+  id        String   @id @default(uuid())
+  text      String
+  taskId    String
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  authorId  String?
+  author    User?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+
+  @@index([taskId])
+  @@map("task_comments")
+}
+
+// what happened to a task: "moved this to In progress"
+model TaskActivity {
+  id        String   @id @default(uuid())
+  text      String
+  taskId    String
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+
+  @@index([taskId])
+  @@map("task_activity")
+}
+
 
 // ──────────────────────────────────────────────────────────────────────
 // WhatsApp: a chat with one customer and its messages

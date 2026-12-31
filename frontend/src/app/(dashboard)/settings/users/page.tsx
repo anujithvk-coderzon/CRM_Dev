@@ -16,6 +16,8 @@ import styles from "./_components/users.module.css";
 const shortDate = (iso: string) =>
   new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 
+const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
+
 export default function UsersPage() {
   return (
     <RequirePermission permission="users.view">
@@ -116,6 +118,17 @@ function UsersView() {
         </div>
       )}
 
+      {!roleFilter && users && users.length > 0 && (
+        <p className={styles.summary}>
+          <span>
+            <strong>{users.length}</strong> {users.length === 1 ? "person" : "people"}
+          </span>
+          <span>{users.filter((u) => u.status === "ACTIVE").length} active</span>
+          {users.some((u) => u.status === "INVITED") && <span>{users.filter((u) => u.status === "INVITED").length} invited</span>}
+          {users.some((u) => u.status === "BLOCKED") && <span>{users.filter((u) => u.status === "BLOCKED").length} blocked</span>}
+        </p>
+      )}
+
       {users === null ? (
         <div className={app.tableWrap} aria-busy="true" style={{ padding: "1.25rem" }}>
           <div className={app.skeleton} style={{ width: "45%" }} />
@@ -123,15 +136,13 @@ function UsersView() {
         </div>
       ) : (
         <div className={app.tableWrap}>
-          <table className={app.table}>
+          <table className={`${app.table} ${styles.people}`}>
             <thead>
               <tr>
-                <th scope="col">Name</th>
-                <th scope="col">Email</th>
-                <th scope="col">Role</th>
-                <th scope="col">Branch</th>
+                <th scope="col">Person</th>
+                <th scope="col">Role and branch</th>
                 <th scope="col">Status</th>
-                <th scope="col">Since</th>
+                <th scope="col" className={styles.joined}>Joined</th>
                 {hasActions && (
                   <th scope="col">
                     <span className={styles.srOnly}>Actions</span>
@@ -143,17 +154,22 @@ function UsersView() {
               {users.map((u) => (
                 <tr key={u.id}>
                   <td>
-                    {u.status === "INVITED" ? (
-                      <span className={styles.pending}>Invitation pending</span>
-                    ) : (
-                      <>
-                        <strong>{u.name}</strong>
-                        {u.id === me.id && <span className={app.muted}> (you)</span>}
-                      </>
-                    )}
+                    {/* invited people have no name yet, so their email leads */}
+                    <span className={styles.person}>
+                      <span className={styles.avatar} data-invited={u.status === "INVITED" || undefined} aria-hidden="true">
+                        {initials(u.status === "INVITED" ? u.email : u.name)}
+                      </span>
+                      <span className={styles.who}>
+                        <strong>
+                          {u.status === "INVITED" ? u.email : u.name}
+                          {u.id === me.id && <span className={styles.you}>You</span>}
+                        </strong>
+                        <span className={styles.email}>{u.status === "INVITED" ? "Invitation pending" : u.email}</span>
+                      </span>
+                    </span>
                   </td>
-                  <td className={app.muted}>{u.email}</td>
                   <td>
+                    <span className={styles.roleCell}>
                     {roleHref(u.role.id) && !u.isOwner ? (
                       <Link href={roleHref(u.role.id)!} className={`${app.badge} ${styles.badgeLink}`} title={`Open the ${u.role.name} role`}>
                         {u.role.name}
@@ -161,8 +177,9 @@ function UsersView() {
                     ) : (
                       <span className={app.badge}>{u.role.name}</span>
                     )}
+                      <span className={styles.branch}>{u.isOwner ? "All branches" : u.branch?.name ?? "No branch"}</span>
+                    </span>
                   </td>
-                  <td className={u.branch ? undefined : app.muted}>{u.isOwner ? "All branches" : u.branch?.name ?? "No branch"}</td>
                   <td>
                     {u.status === "INVITED" ? (
                       <span className={styles.statusInvited}>Invited</span>
@@ -175,9 +192,9 @@ function UsersView() {
                     )}
                     {u.accessExpiresAt && <span className={styles.until}>until {shortDate(u.accessExpiresAt)}</span>}
                   </td>
-                  <td className={app.muted}>{shortDate(u.createdAt)}</td>
+                  <td className={`${app.muted} ${styles.joined}`}>{shortDate(u.createdAt)}</td>
                   {hasActions && (
-                    <td>
+                    <td className={styles.actionsCell}>
                       {/* No actions on the owner or yourself */}
                       {!u.isOwner && u.id !== me.id && (
                         <div className={styles.rowActions}>
@@ -206,19 +223,19 @@ function UsersView() {
                           ) : (
                             <>
                               {canEdit && (
-                                <button type="button" className={`${app.btnGhost} ${styles.small}`} onClick={() => setEditing(u)} aria-label={`Edit ${u.email}`}>
+                                <button type="button" className={styles.link} onClick={() => setEditing(u)} aria-label={`Edit ${u.email}`}>
                                   Edit
                                 </button>
                               )}
                               {canBlock && u.status === "ACTIVE" && (
-                                <button type="button" className={`${app.btnGhost} ${styles.small} ${styles.danger}`} onClick={() => { setConfirmDelete(null); setConfirmBlock(u.id); }} aria-label={`Block ${u.name}`}>
+                                <button type="button" className={`${styles.link} ${styles.linkDanger}`} onClick={() => { setConfirmDelete(null); setConfirmBlock(u.id); }} aria-label={`Block ${u.name}`}>
                                   Block
                                 </button>
                               )}
                               {canDelete && (
                                 <button
                                   type="button"
-                                  className={`${app.btnGhost} ${styles.small} ${styles.danger}`}
+                                  className={`${styles.link} ${styles.linkDanger}`}
                                   onClick={() => {
                                     setConfirmBlock(null);
                                     setConfirmDelete(u.id);
@@ -229,7 +246,7 @@ function UsersView() {
                                 </button>
                               )}
                               {canBlock && u.status === "BLOCKED" && (
-                                <button type="button" className={`${app.btnGhost} ${styles.small}`} onClick={() => setBlocked(u, false)} disabled={busy === u.id} aria-label={`Unblock ${u.name}`}>
+                                <button type="button" className={styles.link} onClick={() => setBlocked(u, false)} disabled={busy === u.id} aria-label={`Unblock ${u.name}`}>
                                   {busy === u.id ? "Unblocking…" : "Unblock"}
                                 </button>
                               )}

@@ -18,6 +18,8 @@ const shortDate = (iso: string) => new Date(iso).toLocaleDateString(undefined, {
 // Past its due date and still open.
 const isOverdue = (p: Project) => !!p.dueDate && p.status !== "COMPLETED" && p.status !== "CANCELLED" && new Date(p.dueDate) < new Date(new Date().toDateString());
 
+const doneOf = (p: Project) => p.tasks?.filter((t) => t.status === "DONE").length ?? 0;
+
 export default function ProjectsPage() {
   return (
     <RequirePermission permission={PROJECT_ACCESS}>
@@ -50,6 +52,8 @@ function ProjectsView() {
   const editAll = can(me, "projects.edit.all") || can(me, "branches.management");
   const canEdit = (p: Project) => editAll || (can(me, "projects.edit.own") && p.manager?.id === me?.id);
   const canDelete = can(me, "projects.delete") || can(me, "branches.management");
+  // the same rule as the backend: these roles see everyone's tasks, the rest only their own
+  const seesAllTasks = ["tasks.view.all", "tasks.create", "tasks.edit.all", "tasks.delete", "tasks.assign", "branches.management"].some((key) => can(me, key));
 
   async function remove(p: Project) {
     setDeleting(true);
@@ -73,14 +77,17 @@ function ProjectsView() {
           <h1 className={app.title}>Projects</h1>
           <p className={app.sub}>The work this branch is delivering, and where each project stands.</p>
         </div>
-        {canCreate && (
-          <div className={app.actions}>
+        <div className={app.actions}>
+          <Link href="/projects/mine" className={app.btnGhost}>
+            My tasks
+          </Link>
+          {canCreate && (
             <button type="button" className={app.btn} onClick={() => setCreating(true)}>
               <PlusIcon className={styles.btnIcon} />
               New project
             </button>
-          </div>
-        )}
+          )}
+        </div>
       </header>
       <ProjectDialog
         open={creating || !!editing}
@@ -109,13 +116,13 @@ function ProjectsView() {
         </div>
       ) : (
         <div className={app.tableWrap}>
-          <table className={app.table}>
+          <table className={`${app.table} ${app.cards}`}>
             <thead>
               <tr>
                 <th scope="col">Project</th>
                 <th scope="col">Manager</th>
                 <th scope="col">Status</th>
-                <th scope="col">Start</th>
+                <th scope="col">Progress</th>
                 <th scope="col">Due</th>
                 <th scope="col">
                   <span className={users.srOnly}>Actions</span>
@@ -132,14 +139,25 @@ function ProjectsView() {
                     </Link>
                     {p.description && <p className={styles.description}>{p.description}</p>}
                   </td>
-                  <td className={p.manager ? undefined : app.muted}>{p.manager?.name ?? "No manager"}</td>
+                  <td data-label="Manager" className={p.manager ? undefined : app.muted}>{p.manager?.name ?? "No manager"}</td>
                   <td>
                     <span className={styles.status} data-status={p.status}>
                       {STATUS[p.status]}
                     </span>
                   </td>
-                  <td className={app.muted}>{p.startDate ? shortDate(p.startDate) : "Not set"}</td>
-                  <td className={p.dueDate ? undefined : app.muted}>
+                  <td>
+                    {p.tasks?.length ? (
+                      <span className={styles.progress}>
+                        <span className={styles.progressBar} aria-hidden="true">
+                          <span style={{ width: `${(doneOf(p) / p.tasks.length) * 100}%` }} />
+                        </span>
+                        {doneOf(p)} of {seesAllTasks ? "" : "your "}{p.tasks.length} done
+                      </span>
+                    ) : (
+                      <span className={app.muted}>{seesAllTasks ? "No tasks" : "No tasks for you"}</span>
+                    )}
+                  </td>
+                  <td data-label="Due" className={p.dueDate ? undefined : app.muted}>
                     {p.dueDate ? shortDate(p.dueDate) : "Not set"}
                     {isOverdue(p) && <span className={styles.overdue}>Overdue</span>}
                   </td>
@@ -148,7 +166,7 @@ function ProjectsView() {
                     <div className={roles.rowActions}>
                       {confirmId === p.id ? (
                         <>
-                          <span className={roles.confirmText}>Delete this project and its tasks?</span>
+                          <span className={roles.confirmText}>{p._count?.tasks ? `Delete this project and its ${p._count.tasks} ${p._count.tasks === 1 ? "task" : "tasks"}?` : "Delete this project?"}</span>
                           <button type="button" className={`${app.btnGhost} ${roles.small} ${roles.dangerSolid}`} onClick={() => remove(p)} disabled={deleting}>
                             {deleting ? "Deleting…" : "Yes, delete"}
                           </button>
@@ -159,12 +177,12 @@ function ProjectsView() {
                       ) : (
                         <>
                           {canEdit(p) && (
-                            <button type="button" className={`${app.btnGhost} ${roles.small}`} onClick={() => setEditing(p)} aria-label={`Edit ${p.name}`}>
+                            <button type="button" className={users.link} onClick={() => setEditing(p)} aria-label={`Edit ${p.name}`}>
                               Edit
                             </button>
                           )}
                           {canDelete && (
-                            <button type="button" className={`${app.btnGhost} ${roles.small} ${roles.danger}`} onClick={() => setConfirmId(p.id)} aria-label={`Delete ${p.name}`}>
+                            <button type="button" className={`${users.link} ${users.linkDanger}`} onClick={() => setConfirmId(p.id)} aria-label={`Delete ${p.name}`}>
                               Delete
                             </button>
                           )}

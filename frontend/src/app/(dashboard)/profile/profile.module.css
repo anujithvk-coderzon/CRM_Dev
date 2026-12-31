@@ -55,7 +55,7 @@
 }
 .facts dt {
   font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: 0.7rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--ink-muted);
@@ -101,7 +101,7 @@
 .roleEyebrow {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: 0.7rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--field-muted);
@@ -156,7 +156,7 @@
 .categoryName {
   margin: 0 0 0.25rem;
   font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: 0.7rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--ink-muted);
@@ -247,7 +247,8 @@
   font-size: 0.88rem;
 }
 .reveal {
-  padding: 0.25rem 0.4rem;
+  min-height: 32px;
+  padding: 0.25rem 0.6rem;
   border: 0;
   border-radius: 6px;
   background: transparent;
@@ -344,4 +345,14 @@
   .rules li {
     transition: none;
   }
+}
+
+/* a taller invisible hit area, so the small text is easy to tap */
+.reveal {
+  position: relative;
+}
+.reveal::after {
+  content: "";
+  position: absolute;
+  inset: -0.35rem -0.2rem;
 }

@@ -490,3 +490,27 @@
   font: inherit;
   cursor: pointer;
 }
+
+/* a taller invisible hit area, so the small text is easy to tap */
+.textLink {
+  position: relative;
+}
+.textLink::after {
+  content: "";
+  position: absolute;
+  inset: -0.6rem -0.3rem;
+}
+
+/* a taller invisible hit area, so the small text is easy to tap */
+.reveal {
+  position: relative;
+}
+.reveal::after {
+  content: "";
+  position: absolute;
+  inset: -0.35rem -0.2rem;
+}
+/* a long email address in a message wraps inside the card */
+.sub {
+  overflow-wrap: anywhere;
+}

@@ -17,7 +17,8 @@ export type MyActivity = Activity & { assignedTo: Person; lead: LeadRef };
 export type LeadSummary = LeadRef;
 
 export const UPCOMING_DAYS = 7;
-const TYPE_LABEL: Record<Activity["type"], string> = { CALL: "Call", MEETING: "Meeting", TASK: "Task" };
+// a lead's "task" follow-up is called a to-do here, so it isn't confused with a project task
+const TYPE_LABEL: Record<Activity["type"], string> = { CALL: "Call", MEETING: "Meeting", TASK: "To-do" };
 
 const openHref = (lead: LeadRef) => `/leads/${lead.formId}?lead=${lead.id}`;
 
@@ -34,9 +35,16 @@ type Props = {
   onCounts?: (counts: DayCounts | null) => void;
   team: boolean; // showing everyone's follow-ups (only for people who see all leads)
   onTeamChange?: (team: boolean) => void; // given = show the Mine / Team switch
+  // my project tasks due today or earlier: they share the list, each row tagged "Task"
+  tasks?: DayTask[];
+  canFinishTasks?: boolean;
+  busyTaskId?: string;
+  onTaskDone?: (id: string) => void;
+  onTaskOpen?: (id: string) => void;
 };
+export type DayTask = { id: string; title: string; dueDate: string | null; priority: string; project: { id: string; name: string } };
 
-export default function YourDay({ data, failed, onRetry, onCounts, team, onTeamChange }: Props) {
+export default function YourDay({ data, failed, onRetry, onCounts, team, onTeamChange, tasks = [], canFinishTasks, busyTaskId, onTaskDone, onTaskOpen }: Props) {
   const me = useUser();
   // Same rule as the backend: edit all leads, or it's your own follow-up.
   const canComplete = (a: MyActivity) => can(me, "leads.edit.all") || (can(me, "leads.edit.own") && a.lead.assignedTo?.id === me?.id);
@@ -109,6 +117,47 @@ export default function YourDay({ data, failed, onRetry, onCounts, team, onTeamC
   const upcoming = (activities ?? []).filter((a) => +new Date(a.dueAt) > endOfToday);
 
 
+  // a task is due on a day, not at a time: before today is overdue
+  const startOfToday = new Date(now).setHours(0, 0, 0, 0);
+  const taskLate = (t: DayTask) => !!t.dueDate && new Date(t.dueDate).setHours(0, 0, 0, 0) < startOfToday;
+  const lateTasks = tasks.filter(taskLate);
+  const todayTasks = tasks.filter((t) => !taskLate(t));
+  // the same row shape as a follow-up: when | what | done
+  const taskRow = (t: DayTask) => (
+    <li key={t.id} className={styles.item}>
+      <span className={styles.time}>{taskLate(t) ? new Date(t.dueDate!).toLocaleDateString(undefined, { day: "numeric", month: "short" }) : "Today"}</span>
+      <button type="button" className={`${styles.main} ${styles.mainBtn}`} onClick={() => onTaskOpen?.(t.id)}>
+        <span className={styles.name}>
+          <span className={styles.kind} data-kind="task">
+            Task
+          </span>
+          {t.title}
+        </span>
+        <span className={styles.meta}>
+          {t.project.name}
+          {t.priority === "HIGH" ? " · High priority" : ""}
+        </span>
+      </button>
+      {!canFinishTasks ? (
+        <span />
+      ) : confirmId === t.id ? (
+        <span className={styles.confirm} role="group" aria-label={`Mark ${t.title} as done?`}>
+          <span className={styles.confirmText}>Mark as done?</span>
+          <button type="button" className={styles.confirmNo} onClick={() => setConfirmId(null)} disabled={busyTaskId === t.id}>
+            Cancel
+          </button>
+          <button type="button" className={styles.confirmYes} onClick={() => onTaskDone?.(t.id)} disabled={busyTaskId === t.id} autoFocus>
+            {busyTaskId === t.id ? "Saving…" : "Yes, done"}
+          </button>
+        </span>
+      ) : (
+        <button type="button" className={styles.done} onClick={() => setConfirmId(t.id)} aria-label={`Mark as done: ${t.title}`}>
+          ✓<span className={styles.doneLabel}> Mark as done</span>
+        </button>
+      )}
+    </li>
+  );
+
   const row = (a: MyActivity, showDay: boolean) => {
     const d = new Date(a.dueAt);
     if (completedId === a.id) {
@@ -132,6 +181,9 @@ export default function YourDay({ data, failed, onRetry, onCounts, team, onTeamC
         </span>
         <Link href={openHref(a.lead)} className={styles.main}>
           <span className={styles.name}>
+            <span className={styles.kind} data-kind="lead">
+              Lead
+            </span>
             <span className={styles.type} data-type={a.type}>
               {TYPE_LABEL[a.type]}
             </span>
@@ -168,7 +220,7 @@ export default function YourDay({ data, failed, onRetry, onCounts, team, onTeamC
     <section className={app.section} aria-labelledby="your-day">
       <div className={app.sectionHead}>
         <h2 id="your-day" className={app.sectionTitle}>
-          {team ? "Team's day" : "Your day"}
+          {team ? "Team today" : "Today"}
         </h2>
         {onTeamChange && (
           <div className={styles.scope} role="radiogroup" aria-label="Whose follow-ups">
@@ -198,19 +250,25 @@ export default function YourDay({ data, failed, onRetry, onCounts, team, onTeamC
           </div>
         ) : (
           <>
-            {overdue.length > 0 && (
+            {(overdue.length > 0 || lateTasks.length > 0) && (
               <div className={styles.group} data-group="overdue">
                 <p className={styles.groupLabel}>Overdue</p>
-                <ul className={styles.list}>{overdue.map((a) => row(a, true))}</ul>
+                <ul className={styles.list}>
+                  {lateTasks.map(taskRow)}
+                  {overdue.map((a) => row(a, true))}
+                </ul>
               </div>
             )}
 
             <div className={styles.group} data-group="today">
               <p className={styles.groupLabel}>Today</p>
-              {today.length > 0 ? (
-                <ul className={styles.list}>{today.map((a) => row(a, false))}</ul>
+              {today.length > 0 || todayTasks.length > 0 ? (
+                <ul className={styles.list}>
+                  {todayTasks.map(taskRow)}
+                  {today.map((a) => row(a, false))}
+                </ul>
               ) : (
-                <p className={styles.quiet}>{overdue.length ? "Nothing else due today." : "Nothing due today. You're all caught up."}</p>
+                <p className={styles.quiet}>{overdue.length || lateTasks.length ? "Nothing else due today." : "Nothing due today. You’re all caught up."}</p>
               )}
             </div>
 

@@ -97,7 +97,7 @@ function RolesList() {
         </div>
       ) : (
         <div className={app.tableWrap}>
-          <table className={app.table}>
+          <table className={`${app.table} ${app.cards}`}>
             <thead>
               <tr>
                 <th scope="col">Role</th>
@@ -128,8 +128,8 @@ function RolesList() {
                       )}
                     </td>
                     <td>{modules.length > 0 && <CoverageStrip modules={modules} selected={role.permissions} />}</td>
-                    <td className={styles.count}>{isOwner ? "All" : total ? `${countOf(role)} / ${total}` : role.permissions.length}</td>
-                    <td className={app.num}>
+                    <td data-label="Permissions" className={styles.count}>{isOwner ? "All" : total ? `${countOf(role)} / ${total}` : role.permissions.length}</td>
+                    <td data-label="People" className={app.num}>
                       {users > 0 && !isOwner && can(user, "users.view") ? (
                         <Link href={`/settings/users?role=${role.id}`} className={styles.countLink} title={`See the ${users} ${users === 1 ? "person" : "people"} with this role`}>
                           {users}

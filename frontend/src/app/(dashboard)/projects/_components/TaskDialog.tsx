@@ -9,7 +9,9 @@ import dialog from "../../settings/users/_components/users.module.css";
 
 type Person = { id: string; name: string; role: { name: string } };
 export type TaskStatus = "TODO" | "IN_PROGRESS" | "DONE";
-export type Task = { id: string; title: string; description: string | null; status: TaskStatus; dueDate: string | null; assignedTo: { id: string; name: string } | null };
+export type TaskPriority = "LOW" | "NORMAL" | "HIGH";
+export type Task = { _count?: { comments: number }; id: string; title: string; description: string | null; status: TaskStatus; priority: TaskPriority; dueDate: string | null; assignedTo: { id: string; name: string } | null };
+export const TASK_PRIORITY: Record<TaskPriority, string> = { HIGH: "High", NORMAL: "Normal", LOW: "Low" };
 export const TASK_STATUS: Record<TaskStatus, string> = { TODO: "To do", IN_PROGRESS: "In progress", DONE: "Done" };
 // what PUT /tasks/:id expects: the whole task
 export const taskBody = (t: Task, status: TaskStatus = t.status) => ({ title: t.title, description: t.description || undefined, dueDate: t.dueDate ?? "", assignedToId: t.assignedTo?.id ?? "", status });
@@ -33,6 +35,7 @@ export default function TaskDialog({ open, projectId, projectName, task, members
   const [assignedToId, setAssignedToId] = useState("");
   const [dueDate, setDueDate] = useState("");
   const [status, setStatus] = useState<TaskStatus>("TODO");
+  const [priority, setPriority] = useState<TaskPriority>("NORMAL");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -46,6 +49,7 @@ export default function TaskDialog({ open, projectId, projectName, task, members
       setAssignedToId(task?.assignedTo?.id ?? "");
       setDueDate(task?.dueDate?.slice(0, 10) ?? "");
       setStatus(task?.status ?? "TODO");
+      setPriority(task?.priority ?? "NORMAL");
       setError("");
       d.showModal();
       raiseToasts();
@@ -63,7 +67,7 @@ export default function TaskDialog({ open, projectId, projectName, task, members
     }
     setSaving(true);
     try {
-      const body = { title: title.trim(), description: description.trim() || undefined, dueDate, assignedToId };
+      const body = { title: title.trim(), description: description.trim() || undefined, dueDate, assignedToId, priority };
       if (task) await api.put(`/tasks/${task.id}`, { ...body, status });
       else await api.post(`/tasks/create/${projectId}`, body);
       toast.success(task ? "Task updated" : "Task created");
@@ -164,6 +168,19 @@ export default function TaskDialog({ open, projectId, projectName, task, members
                 </select>
               </div>
             )}
+
+            <div className={dialog.group}>
+              <label htmlFor="task-priority" className={app.label}>
+                Priority
+              </label>
+              <select id="task-priority" className={app.select} value={priority} onChange={(e) => setPriority(e.target.value as TaskPriority)}>
+                {(Object.keys(TASK_PRIORITY) as TaskPriority[]).map((key) => (
+                  <option key={key} value={key}>
+                    {TASK_PRIORITY[key]}
+                  </option>
+                ))}
+              </select>
+            </div>
 
             <div className={dialog.group}>
               <label htmlFor="task-due" className={app.label}>

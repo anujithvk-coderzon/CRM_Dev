@@ -47,7 +47,7 @@ export const PERMISSION_MODULES = [
   { key: "tasks.view.own",   label: "View own tasks" },
   { key: "tasks.view.all",   label: "View all tasks" },
   { key: "tasks.create",     label: "Create tasks" },
-  { key: "tasks.edit.own",   label: "Edit own tasks" },
+  { key: "tasks.edit.own",   label: "Update the status of their own tasks" },
   { key: "tasks.edit.all",   label: "Edit all tasks" },
   { key: "tasks.delete",     label: "Delete tasks" },
   { key: "tasks.assign",     label: "Assign tasks" },

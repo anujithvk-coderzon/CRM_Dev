@@ -12,12 +12,16 @@ import InviteDialog from "../settings/users/_components/InviteDialog";
 import NewBranchDialog from "./_components/NewBranchDialog";
 import styles from "./_components/branches.module.css";
 
-// "1 Branch manager · 3 Sales executive": the branch's people, counted by role.
+// [["Branch manager", 1], ["Sales executive", 3]]: the branch's people, counted by role.
 function peopleByRole(users: { role: { name: string } }[]) {
   const counts = new Map<string, number>();
   for (const u of users) counts.set(u.role.name, (counts.get(u.role.name) ?? 0) + 1);
-  return [...counts].map(([role, n]) => `${n} ${role}`).join(" · ");
+  return [...counts];
 }
+
+const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
+const since = (iso?: string) => (iso ? `Since ${new Date(iso).toLocaleDateString(undefined, { month: "short", year: "numeric" })}` : "");
+const plural = (n: number, one: string, many: string) => `${n === 1 ? one : many}`;
 
 // The company's front door for the owner: every branch as a card. Open one to work inside it.
 export default function BranchesPage() {
@@ -82,6 +86,20 @@ export default function BranchesPage() {
         )}
       </header>
 
+      {branches.length > 0 && (
+        <p className={styles.summary}>
+          <span>
+            <strong>{branches.length}</strong> {plural(branches.length, "branch", "branches")}
+          </span>
+          <span>
+            {branches.reduce((n, b) => n + b._count.users, 0)} people
+          </span>
+          <span>
+            {branches.reduce((n, b) => n + b._count.leads, 0)} leads
+          </span>
+        </p>
+      )}
+
       {branches.length === 0 ? (
         <div className={app.empty}>
           <p className={app.emptyTitle}>No branches yet</p>
@@ -93,12 +111,20 @@ export default function BranchesPage() {
         <ul className={styles.grid}>
           {branches.map((b) => (
             <li key={b.id} className={styles.card}>
-              <h2 className={styles.name}>
-                {/* the whole card opens the branch; this button is its accessible name */}
-                <button type="button" className={styles.enter} onClick={() => enter(b.id)}>
-                  {b.name}
-                </button>
-              </h2>
+              <div className={styles.head}>
+                <span className={styles.mark} aria-hidden="true">
+                  {initials(b.name)}
+                </span>
+                <div>
+                  <h2 className={styles.name}>
+                    {/* the whole card opens the branch; this button is its accessible name */}
+                    <button type="button" className={styles.enter} onClick={() => enter(b.id)}>
+                      {b.name}
+                    </button>
+                  </h2>
+                  <p className={styles.since}>{since(b.createdAt)}</p>
+                </div>
+              </div>
 
               <dl className={styles.counts}>
                 <div>
@@ -110,7 +136,17 @@ export default function BranchesPage() {
                   <dd>{b._count.leads}</dd>
                 </div>
               </dl>
-              <p className={styles.roles}>{peopleByRole(b.users ?? []) || "No one invited yet"}</p>
+              {b.users?.length ? (
+                <ul className={styles.roles}>
+                  {peopleByRole(b.users).map(([role, n]) => (
+                    <li key={role}>
+                      {role} <b>{n}</b>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className={styles.nobody}>No one invited yet</p>
+              )}
 
               {confirmId === b.id ? (
                 // People and leads are never deleted with their branch: they move first.
@@ -142,7 +178,7 @@ export default function BranchesPage() {
                         {deleting ? "Deleting…" : inUse > 0 ? "Move & delete" : "Yes, delete"}
                       </button>
                     )}
-                    <button type="button" className={styles.invite} onClick={() => setConfirmId(null)}>
+                    <button type="button" className={styles.cancel} onClick={() => setConfirmId(null)}>
                       Cancel
                     </button>
                   </div>

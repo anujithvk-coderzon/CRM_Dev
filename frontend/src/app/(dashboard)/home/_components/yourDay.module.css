@@ -33,7 +33,7 @@
   gap: 0.5rem;
   margin: 0 0 0.4rem;
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: 0.7rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--ink-muted);
@@ -124,12 +124,12 @@ summary.groupLabel:focus-visible {
 }
 .name {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.2rem 0.5rem;
   font-weight: 600;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 .meta {
   overflow: hidden;
@@ -145,7 +145,7 @@ summary.groupLabel:focus-visible {
   border-radius: 999px;
   background: color-mix(in oklch, var(--t) 12%, var(--bg-elev));
   color: color-mix(in oklch, var(--t) 75%, var(--ink));
-  font-size: 0.68rem;
+  font-size: 0.7rem;
   font-weight: 600;
 }
 .type[data-type="MEETING"] {
@@ -425,4 +425,75 @@ summary.groupLabel:focus-visible {
   justify-content: center;
   padding: 0.75rem var(--space-m);
   border-top: 1px solid var(--line);
+}
+
+/* what kind of work the row is: a project task or a lead follow-up */
+.kind {
+  flex: none;
+  padding: 0.05rem 0.45rem;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.kind[data-kind="task"] {
+  background: var(--ink);
+  color: var(--bg-elev);
+}
+.kind[data-kind="lead"] {
+  border-color: color-mix(in oklch, var(--ink) 35%, transparent);
+  color: var(--ink-muted);
+}
+/* a task row opens its panel, so its middle is a button dressed like the lead link */
+.mainBtn {
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* the "Next 7 days" toggle: a comfortable strip to tap, not just the small label */
+summary.groupLabel {
+  margin: -0.5rem 0;
+  padding: 0.5rem 0;
+}
+
+/* Phones: the time sits above the title, so the title gets the full width; the note may take two lines. */
+@media (max-width: 560px) {
+  .item {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.15rem 0.6rem;
+  }
+  .time {
+    grid-column: 1;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 0.4rem;
+    font-size: 0.76rem;
+  }
+  .main {
+    grid-column: 1;
+  }
+  .item > :last-child:not(.main) {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+  .item:has(.confirm) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .item:has(.confirm) > .confirm {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .meta {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+  }
 }

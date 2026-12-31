@@ -1,14 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import toast from "react-hot-toast";
 import { api, errorMessage } from "../../_lib/api";
 import { Can } from "../_components/Can";
 import styles from "../_components/app.module.css";
-import { can, useUser } from "../_components/UserContext";
+import { PROJECT_ACCESS, can, useUser } from "../_components/UserContext";
 import YourDay, { UPCOMING_DAYS, type DayCounts, type DayData } from "./_components/YourDay";
 import NeedsAttention, { type Attention } from "./_components/NeedsAttention";
 import home from "./home.module.css";
+import TaskPanel from "../projects/_components/TaskPanel";
+import { taskBody, type Task } from "../projects/_components/TaskDialog";
+
+type MyTask = Task & { project: { id: string; name: string } };
+// people without lead access still get the Today list, for their tasks
+const NO_LEADS: DayData = { activities: [], nextCursor: null, noFollowUp: [], to: "" };
 
 type Form = {
   id: string;
@@ -24,15 +31,6 @@ function greeting(hour: number) {
 }
 
 // One line that says what matters today, from the follow-up counts.
-function summary(c: DayCounts | null) {
-  if (!c) return "Your follow-ups and leads at a glance.";
-  if (!c.overdue && !c.today) return c.noFollowUp ? "Nothing due today. Some leads still need a follow-up planned." : "Nothing due today. You're all caught up.";
-  const parts = [];
-  if (c.overdue) parts.push(`${c.overdue} overdue`);
-  if (c.today) parts.push(`${c.today} due today`);
-  return `You have ${parts.join(" and ")}.`;
-}
-
 export default function HomePage() {
   const user = useUser();
   const [forms, setForms] = useState<Form[] | null>(null);
@@ -46,6 +44,47 @@ export default function HomePage() {
   useEffect(() => setNow(new Date()), []);
 
   const seesLeads = can(user, "leads.view.own") || can(user, "leads.view.all");
+  // projects and the caller's own tasks, for the Projects summary card
+  const seesProjects = PROJECT_ACCESS.some((key) => can(user, key));
+  const [work, setWork] = useState<{ projects: { status: string; dueDate: string | null }[]; tasks: MyTask[] } | null>(null);
+  const loadWork = useCallback(() => {
+    if (!seesProjects) return;
+    Promise.all([api.get("/projects").then((r) => r.data.projects), api.get("/tasks/mine").then((r) => r.data.tasks, () => [])])
+      .then(([projects, tasks]) => setWork({ projects, tasks }))
+      .catch(() => setWork(null));
+  }, [seesProjects]);
+  useEffect(loadWork, [loadWork]);
+  const [openTaskId, setOpenTaskId] = useState<string | null>(null); // the task shown in the side panel
+  const [busyTaskId, setBusyTaskId] = useState("");
+  const canProgress = can(user, "tasks.edit.own") || can(user, "tasks.edit.all") || can(user, "branches.management");
+  async function finish(t: MyTask) {
+    setBusyTaskId(t.id);
+    try {
+      await api.put(`/tasks/${t.id}`, taskBody(t, "DONE"));
+      toast.success("Marked “Done”");
+      loadWork();
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setBusyTaskId("");
+    }
+  }
+  const todayStart = new Date(new Date().toDateString()).getTime();
+  const dayOf = (iso: string) => new Date(new Date(iso).toDateString()).getTime();
+  const late = (x: { dueDate: string | null }) => !!x.dueDate && dayOf(x.dueDate) < todayStart;
+  const running = work?.projects.filter((p) => p.status === "ACTIVE") ?? [];
+  const myOpen = work?.tasks.filter((t) => t.status !== "DONE") ?? [];
+  // what needs doing now: overdue first (oldest first), then today's
+  const dueNow = myOpen.filter((t) => !!t.dueDate && dayOf(t.dueDate) <= todayStart).sort((a, b) => a.dueDate!.localeCompare(b.dueDate!));
+  // one sentence for the whole day: tasks and lead follow-ups counted together
+  const followUps = (counts?.overdue ?? 0) + (counts?.today ?? 0);
+  const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+  const dayLine =
+    dueNow.length + followUps === 0
+      ? seesLeads && !counts
+        ? "Your day at a glance."
+        : "Nothing due today. You’re all caught up."
+      : `${[dueNow.length && plural(dueNow.length, "task"), followUps && plural(followUps, "follow-up")].filter(Boolean).join(" and ")} to finish today.`;
   const seesAll = can(user, "leads.view.all");
 
   // One request for the whole page: forms, follow-ups (mine or the team's), and leads needing attention.
@@ -86,13 +125,35 @@ export default function HomePage() {
   const totalLeads = forms?.reduce((sum, f) => sum + f._count.leads, 0) ?? 0;
   const firstName = user?.name.split(" ")[0] ?? "";
 
-  // The numbers that drive the day; "—" until they load.
-  const tiles = [
-    { label: "Overdue", value: counts?.overdue, hint: "Follow-ups past their time", alert: !!counts?.overdue },
-    { label: "Due today", value: counts?.today, hint: "On today's plan" },
-    { label: "Need a plan", value: counts?.noFollowUp, hint: team ? "Open leads with no follow-up" : "Your leads with no follow-up" },
-    { label: can(user, "leads.view.all") ? "Total leads" : "Your leads", value: forms ? totalLeads : undefined, hint: "Across every form" },
-  ];
+  // One card per area, so every number says what it counts. "—" until the numbers load.
+  const lateTasks = myOpen.filter(late).length;
+  const cards = [
+    seesLeads && {
+      title: "Leads",
+      href: "/leads",
+      link: "Lead forms",
+      big: counts?.today,
+      bigLabel: counts?.today === 1 ? "follow-up due today" : "follow-ups due today",
+      stats: [
+        { label: "Overdue follow-ups", value: counts?.overdue, alert: !!counts?.overdue },
+        { label: "No follow-up planned", value: counts?.noFollowUp },
+        { label: seesAll ? "Total leads" : "Your leads", value: forms ? totalLeads : undefined },
+      ],
+    },
+    seesProjects && {
+      title: "Projects",
+      href: "/projects/mine",
+      link: "My tasks",
+      big: work ? dueNow.length - lateTasks : undefined,
+      bigLabel: dueNow.length - lateTasks === 1 ? "task due today" : "tasks due today",
+      stats: [
+        { label: "Overdue tasks", value: work ? lateTasks : undefined, alert: lateTasks > 0 },
+        { label: "Your open tasks", value: work ? myOpen.length : undefined },
+        { label: "Projects running", value: work ? running.length : undefined },
+        { label: "Projects overdue", value: work ? running.filter(late).length : undefined, alert: running.some(late) },
+      ],
+    },
+  ].filter((c) => !!c);
 
   return (
     <>
@@ -102,7 +163,8 @@ export default function HomePage() {
           <h1 className={styles.title}>
             {now ? greeting(now.getHours()) : "Welcome"}, <em>{firstName}.</em>
           </h1>
-          <p className={styles.sub}>{seesLeads ? summary(counts) : "Here are your lead forms."}</p>
+          {/* tasks due now lead the sentence, so it never says "all caught up" above a list of work */}
+          <p className={styles.sub}>{dayLine}</p>
         </div>
         <div className={styles.actions}>
           <Can permission="forms.create">
@@ -113,25 +175,45 @@ export default function HomePage() {
         </div>
       </header>
 
-      {seesLeads && (
-        <section className={home.tiles} aria-label="Today at a glance">
-          {tiles.map((t) => (
-            <div key={t.label} className={home.tile} data-alert={t.alert || undefined}>
-              <p className={home.tileLabel}>{t.label}</p>
-              <p className={home.tileValue}>
-                {t.value === undefined ? "—" : t.value}
+      {cards.length > 0 && (
+        <section className={home.summary} aria-label="At a glance">
+          {cards.map((c) => (
+            <article key={c.title} className={home.sum}>
+              <header className={home.sumHead}>
+                <h2 className={home.sumTitle}>{c.title}</h2>
+                <Link href={c.href} className={styles.sectionLink}>
+                  {c.link} →
+                </Link>
+              </header>
+              <p className={home.sumBig} data-zero={c.big === 0 || undefined}>
+                <strong>{c.big ?? "—"}</strong> {c.bigLabel}
               </p>
-              <p className={home.tileHint}>{t.hint}</p>
-            </div>
+              <dl className={home.stats}>
+                {c.stats.map((st) => (
+                  <div key={st.label} data-alert={st.alert || undefined} data-zero={st.value === 0 || undefined}>
+                    <dt>{st.label}</dt>
+                    <dd>{st.value ?? "—"}</dd>
+                  </div>
+                ))}
+              </dl>
+            </article>
           ))}
         </section>
       )}
+      <TaskPanel taskId={openTaskId} onClose={() => setOpenTaskId(null)} onChanged={loadWork} />
 
-      <div className={seesLeads ? home.layout : undefined}>
-        {seesLeads && (
-          <div className={home.main}>
+      <div className={home.layout}>
+        <div className={home.main}>
+          {(seesLeads || seesProjects) && (
+            <>
+            {/* one list for the day: lead follow-ups and my project tasks, each row tagged */}
             <YourDay
-              data={day}
+              tasks={dueNow}
+              canFinishTasks={canProgress}
+              busyTaskId={busyTaskId}
+              onTaskDone={(id) => finish(dueNow.find((t) => t.id === id)!)}
+              onTaskOpen={setOpenTaskId}
+              data={seesLeads ? day : NO_LEADS}
               failed={failed}
               onRetry={() => load()}
               onCounts={setCounts}
@@ -146,10 +228,11 @@ export default function HomePage() {
               }
             />
             {attention && <NeedsAttention attention={attention} />}
-          </div>
-        )}
+            </>
+          )}
+        </div>
 
-        <aside className={home.aside} aria-labelledby="home-forms">
+        <aside className={home.aside}>
           <section className={styles.section}>
             <div className={styles.sectionHead}>
               <h2 id="home-forms" className={styles.sectionTitle}>

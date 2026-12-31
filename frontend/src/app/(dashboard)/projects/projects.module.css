@@ -6,7 +6,6 @@
   line-height: 1.45;
 }
 
-/* One pill, coloured by its data-status */
 .status {
   --tone: var(--ink-muted);
   display: inline-flex;
@@ -21,6 +20,7 @@
   font-weight: 500;
   white-space: nowrap;
 }
+
 .status::before {
   content: "";
   width: 6px;
@@ -28,15 +28,19 @@
   border-radius: 50%;
   background: var(--tone);
 }
+
 .status[data-status="ACTIVE"] {
   --tone: var(--focus);
 }
+
 .status[data-status="ON_HOLD"] {
   --tone: var(--signal);
 }
+
 .status[data-status="COMPLETED"] {
   --tone: var(--ok);
 }
+
 .status[data-status="CANCELLED"] {
   --tone: var(--danger);
 }
@@ -48,296 +52,44 @@
   font-weight: 600;
 }
 
-/* New project dialog: the two dates sit side by side, and stack on a phone */
 .dates {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 1rem;
 }
+
 @media (max-width: 480px) {
   .dates {
     grid-template-columns: 1fr;
   }
 }
+
 .btnIcon {
   width: 16px;
   height: 16px;
 }
 
-/* the project name opens its page */
 .nameLink {
   color: var(--ink);
   font-weight: 600;
   text-decoration: none;
 }
+
 .nameLink:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
 .nameLink:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
   border-radius: 4px;
 }
 
-/* ---------- one project ---------- */
-.back {
-  display: inline-flex;
-  gap: 0.35rem;
-  margin-bottom: var(--space-s);
-  color: var(--ink-muted);
-  font-size: var(--step--1);
-  text-decoration: none;
-}
-.back:hover {
-  color: var(--ink);
-}
-.back:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-  border-radius: 4px;
-}
-.head {
-  align-items: flex-start;
-  margin-bottom: var(--space-m);
-}
-.titleRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem;
-}
-.lead {
-  max-width: 65ch;
-  margin: 0.75rem 0 0;
-  font-size: var(--step-0);
-  line-height: 1.6;
-  white-space: pre-wrap; /* keep the line breaks they typed */
-}
-.meta {
-  margin: 0.6rem 0 0;
-  color: var(--ink-muted);
-  font-size: var(--step--1);
-}
-.meta strong {
-  color: var(--ink);
-  font-weight: 600;
-}
-
-/* schedule: one bar that says where the project is between its two dates */
-.schedule {
-  padding: var(--space-m);
-}
-.scheduleHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5rem var(--space-s);
-}
-.cardTitle {
-  margin: 0;
-  color: var(--ink-muted);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-.when {
-  margin: 0;
-  font-family: var(--font-heading);
-  font-size: var(--step-1);
-  font-weight: 600;
-  letter-spacing: -0.015em;
-}
-.when[data-tone="danger"] {
-  color: var(--danger);
-}
-.when[data-tone="ok"] {
-  color: var(--ok);
-}
-.when[data-tone="muted"] {
-  color: var(--ink-muted);
-  font-weight: 500;
-}
-.track {
-  height: 6px;
-  margin-top: var(--space-s);
-  border-radius: 999px;
-  background: color-mix(in oklch, var(--ink) 9%, transparent);
-  overflow: hidden;
-}
-.fill {
-  height: 100%;
-  min-width: 6px; /* day one still shows a dot */
-  border-radius: 999px;
-  background: var(--ink);
-  transform-origin: left;
-  animation: grow 700ms var(--ease-out) both;
-}
-.fill[data-tone="danger"] {
-  background: var(--danger);
-}
-.fill[data-tone="ok"] {
-  background: var(--ok);
-}
-@keyframes grow {
-  from {
-    transform: scaleX(0);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .fill {
-    animation: none;
-  }
-}
-.ends {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-s);
-  margin: var(--space-s) 0 0;
-}
-.ends > div:last-child {
-  text-align: right;
-}
-.ends dt {
-  color: var(--ink-muted);
-  font-size: 0.75rem;
-}
-.ends dd {
-  margin: 0.15rem 0 0;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-}
-
-/* people */
-.count {
-  margin-left: 0.35rem;
-  color: var(--ink-muted);
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  font-weight: 400;
-}
-.smallBtn {
-  min-height: 34px;
-  padding: 0 0.8rem;
-  font-size: 0.86rem;
-}
-.addMember {
-  margin-bottom: var(--space-s);
-  padding: var(--space-s) var(--space-m);
-}
-.addMemberRow {
-  display: flex;
-  gap: 0.6rem;
-}
-.addMemberRow select {
-  flex: 1;
-  min-width: 0;
-}
-.people {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.people li {
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
-  padding: 0.8rem var(--space-m);
-  border-top: 1px solid var(--line);
-}
-.people li:first-child {
-  border-top: 0;
-}
-.avatar {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  flex: none;
-  border-radius: 50%;
-  background: color-mix(in oklch, var(--ink) 8%, transparent);
-  color: var(--ink);
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
-.person {
-  display: grid;
-  flex: 1;
-  min-width: 0;
-  line-height: 1.3;
-}
-.person strong {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.personRole {
-  color: var(--ink-muted);
-  font-size: var(--step--1);
-}
-.tag {
-  padding: 0.15rem 0.55rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  color: var(--ink-muted);
-  font-size: 0.75rem;
-  white-space: nowrap;
-}
-.tag[data-manager] {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--bg-elev);
-}
-@media (max-width: 480px) {
-  .addMemberRow {
-    flex-wrap: wrap;
-  }
-  .addMemberRow select {
-    flex-basis: 100%;
-  }
-  .addMemberRow button {
-    flex: 1;
-  }
-}
-
-.remove {
-  border-color: color-mix(in oklch, var(--danger) 40%, var(--line));
-  color: var(--danger);
-}
-.removeSolid {
-  border: 0;
-  background: var(--danger);
-  color: var(--signal-ink);
-}
-.confirm {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.4rem;
-}
-.confirmText {
-  color: var(--ink-muted);
-  font-size: 0.82rem;
-}
-@media (max-width: 480px) {
-  /* the question and its two buttons drop under the name */
-  .people li:has(.confirm) {
-    flex-wrap: wrap;
-  }
-  .confirm {
-    flex-basis: 100%;
-  }
-}
-
-/* the list: the arrow at the end of a row says "this opens" */
 .actionsCell {
   cursor: default;
 }
+
 .chevron {
   display: grid;
   place-items: center;
@@ -346,10 +98,12 @@
   color: var(--ink-muted);
   transition: transform 160ms var(--ease-out), color 160ms ease;
 }
+
 tr:hover .chevron {
   color: var(--ink);
   transform: translateX(3px);
 }
+
 @media (prefers-reduced-motion: reduce) {
   .chevron {
     transition: none;
@@ -359,75 +113,45 @@ tr:hover .chevron {
   }
 }
 
-/* Tasks on the project page: reuses the people list and the status pill */
 .status[data-status="IN_PROGRESS"] {
   --tone: var(--focus);
 }
+
 .status[data-status="DONE"] {
   --tone: var(--ok);
 }
-.tasks li[data-done] strong {
-  color: var(--ink-muted);
-  font-weight: 500;
-  text-decoration: line-through;
-}
-.taskMeta {
-  display: grid;
-  justify-items: end;
-  flex: none;
-  color: var(--ink);
-  font-size: var(--step--1);
-  line-height: 1.35;
-  text-align: right;
-}
-.taskMeta span + span {
-  color: var(--ink-muted);
-}
-.taskMeta [data-late] {
-  color: var(--danger);
-  font-weight: 600;
-}
-@media (max-width: 480px) {
-  .tasks li {
-    flex-wrap: wrap;
-  }
-  .tasks .person {
-    flex-basis: 100%;
-  }
-  .taskMeta {
-    display: flex;
-    flex-basis: 100%;
-    flex-wrap: wrap;
-    gap: 0 0.6rem;
-    text-align: left;
-  }
+
+.taskSide .statusSelect,
+.taskSide .status {
+  margin-right: 0.35rem;
 }
 
-/* a task's status as a small select, for people who may change it */
-.statusSelect {
-  --tone: var(--ink-muted);
-  min-height: 30px;
-  padding: 0 0.5rem;
-  border: 1px solid color-mix(in oklch, var(--tone) 45%, transparent);
-  border-radius: 999px;
-  background: color-mix(in oklch, var(--tone) 9%, var(--bg-elev));
-  color: color-mix(in oklch, var(--tone) 75%, var(--ink));
-  font: inherit;
+.progress {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 7.5rem;
+  color: var(--ink-muted);
   font-size: 0.78rem;
-  font-weight: 500;
-  cursor: pointer;
+  white-space: nowrap;
 }
-.statusSelect[data-status="IN_PROGRESS"] {
-  --tone: var(--focus);
+
+.progressBar {
+  display: block;
+  height: 4px;
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--ink) 10%, transparent);
+  overflow: hidden;
 }
-.statusSelect[data-status="DONE"] {
-  --tone: var(--ok);
+
+.progressBar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ok);
 }
-.statusSelect:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-.taskActions {
-  display: flex;
-  gap: 0.4rem;
+/* cards: the arrow sits at the far end of the actions line */
+@container (max-width: 780px) {
+  .chevron {
+    margin-left: auto;
+  }
 }

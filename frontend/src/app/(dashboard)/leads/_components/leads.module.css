@@ -72,7 +72,7 @@
   display: block;
   margin-top: 0.3rem;
   font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: 0.7rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--ink-muted);
@@ -298,7 +298,7 @@
 .drawerEyebrow {
   margin: 0 0 0.3rem;
   font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: 0.7rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--ink-muted);
@@ -365,7 +365,7 @@
 }
 .detail dt {
   font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: 0.7rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--ink-muted);
@@ -545,7 +545,7 @@
   gap: 0.45rem;
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: 0.7rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--ink-muted);
@@ -731,7 +731,7 @@
 .quickLabel {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: 0.7rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--ink-muted);
@@ -821,7 +821,7 @@
   border-radius: 999px;
   background: var(--signal);
   color: var(--signal-ink);
-  font-size: 0.68rem;
+  font-size: 0.7rem;
   font-weight: 600;
 }
 .sheetEmpty {
@@ -1008,7 +1008,7 @@
 .pipelineLabel {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: 0.7rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--ink-muted);
@@ -1195,7 +1195,7 @@
   justify-content: space-between;
   margin: 0 0 0.25rem;
   font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: 0.7rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--ink-muted);
@@ -1608,7 +1608,7 @@
 }
 .propLabel {
   font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: 0.7rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--ink-muted);
@@ -2519,4 +2519,26 @@
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
+}
+
+/* small text buttons get a taller invisible hit area */
+.tagAdd,
+.textBtn,
+.removeBtn {
+  position: relative;
+}
+.tagAdd::after,
+.textBtn::after,
+.removeBtn::after {
+  content: "";
+  position: absolute;
+  inset: -0.45rem -0.3rem;
+}
+/* the narrowest phones: Call / WhatsApp / Email keep breathing room inside their buttons */
+@media (max-width: 360px) {
+  .contactBtn {
+    gap: 0.3rem;
+    padding-inline: 0.35rem;
+    font-size: 0.8rem;
+  }
 }
